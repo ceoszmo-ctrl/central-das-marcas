@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-brand="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro de cliente</title>
+<meta name="claude:search" content="Formulário de cadastro de cliente em português, em três passos, com a identidade de cada marca: escuro com grade técnica e laranja, creme com letra manuscrita e terracota, ou linho com serifa e oliva. O cliente informa nome, contato, endereço e preferências e envia o cadastro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;900&family=Poppins:wght@400;500;600;700&family=Yellowtail&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f3f6;--ink:#16141b;--mute:#5f5c68;--acc:#16141b;--on:#fff;--card:#fff;--line:#d9d6df;--deep:#16141b;--hf:Inter,sans-serif;--bf:Inter,sans-serif;--r:14px}
+[data-brand=overmove]{color-scheme:dark;--bg:#0E0D12;--ink:#fff;--mute:#B5AEC2;--acc:#F26A2E;--on:#fff;--card:rgba(255,255,255,.04);--line:rgba(140,132,160,.34);--deep:#281243;--hf:Inter,sans-serif;--bf:Inter,sans-serif;--r:4px}
+[data-brand=merakis]{--bg:#f8eee4;--ink:#2e170c;--mute:#6f5243;--acc:#b4471c;--on:#fff8f0;--card:#fffaf4;--line:#e6d2c0;--deep:#3a1d10;--hf:Yellowtail,cursive;--bf:Poppins,sans-serif;--r:18px}
+[data-brand=zinara]{--bg:#EDE8DF;--ink:#1F2419;--mute:#5E5B4E;--acc:#3F4A2E;--on:#F7F4EE;--card:#F7F4EE;--line:#D6CEBF;--deep:#1F2419;--gold:#A88B5A;--hf:"Bodoni Moda",serif;--bf:"Hanken Grotesk",sans-serif;--r:4px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--bf);overflow-x:clip;min-height:100vh}
+[data-brand=overmove] body{background:linear-gradient(rgba(140,132,160,.12) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(140,132,160,.12) 1px,transparent 1px) 0 0/72px 72px,radial-gradient(1100px 700px at 30% 30%,#1d1033 0%,#0E0D12 70%) fixed}
+.page{max-width:1180px;margin:0 auto;padding:clamp(28px,6vw,80px) clamp(16px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:start;position:relative;isolation:isolate}
+.pitch{position:sticky;top:40px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--acc);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--acc)}
+h1{font-family:var(--hf);margin:16px 0 18px;line-height:.95;font-size:clamp(44px,7vw,84px);font-weight:400}
+h1 em,h2 em{font-style:normal;color:var(--acc)}
+[data-brand=overmove] h1{font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.88}
+[data-brand=zinara] h1{line-height:1.02}[data-brand=zinara] h1 em,[data-brand=zinara] h2 em{font-style:italic;color:var(--gold)}
+[data-brand=merakis] h1{line-height:1;color:var(--deep)}
+.lead{font-size:18px;color:var(--mute);max-width:44ch;margin:0 0 24px}
+.bn{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.bn li{display:flex;gap:12px;align-items:flex-start;font-weight:500}
+.bn li::before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+.mark{position:absolute;pointer-events:none;user-select:none;z-index:-1}
+[data-brand=overmove] .mark{left:0;bottom:0;font:900 clamp(120px,20vw,280px)/.8 Inter,sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(140,132,160,.3);letter-spacing:-.05em}
+[data-brand=merakis] .mark{left:-20px;top:10px;font:clamp(220px,30vw,400px)/1 Yellowtail,cursive;color:#efdccb}
+[data-brand=zinara] .mark{inset:14px;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:6px;opacity:.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r) + 8px);padding:clamp(20px,3vw,34px)}
+[data-brand=merakis] .card{box-shadow:0 24px 50px -30px #5a2a1280;border:0}
+.prog{display:flex;gap:8px;margin-bottom:22px}
+.prog div{flex:1}
+.prog i{display:block;height:4px;border-radius:2px;background:var(--line)}
+.prog div.on i{background:var(--acc)}
+.prog span{font-size:12px;color:var(--mute);font-weight:600;display:block;margin-top:6px}
+.prog div.on span{color:var(--ink)}
+h2{font-family:var(--hf);font-weight:400;font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 6px}
+[data-brand=overmove] h2{font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+[data-brand=merakis] h2{color:var(--deep)}
+.sub{color:var(--mute);margin:0 0 10px}
+.step{border:0;padding:0;margin:0}.step[hidden]{display:none}
+label.f{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+label.f small{color:var(--mute);font-weight:400}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);min-height:50px}
+[data-brand=merakis] input[type=text],[data-brand=merakis] input[type=tel],[data-brand=merakis] input[type=email],[data-brand=merakis] input[type=date],[data-brand=merakis] textarea{background:#fff}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.7}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible,.chips input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500;font-size:15px}
+[data-brand=overmove] .chips label,[data-brand=zinara] .chips label{border-radius:var(--r)}
+.chips input:checked+label{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.lgpd{display:flex;gap:12px;align-items:flex-start;margin-top:20px;font-size:14px;color:var(--mute);cursor:pointer}
+.lgpd input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.nav{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:var(--r);background:var(--acc);color:var(--on);font:600 17px var(--bf);cursor:pointer;text-decoration:none}
+[data-brand=overmove] .btn{text-transform:uppercase;letter-spacing:.06em;font-weight:900;font-size:15px}
+[data-brand=merakis] .btn{border-radius:999px;background:var(--deep);box-shadow:0 7px 0 -2px var(--acc)}
+.btn.ghost{flex:0 0 auto;background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.6}
+.err{color:#e0412c;font-size:14px;font-weight:600;min-height:22px;margin-top:10px}
+[data-brand=merakis] .err,[data-brand=zinara] .err{color:#b3261e}
+.done .ok{width:72px;height:72px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin-bottom:18px;color:var(--on)}
+.done .ok svg{width:36px;height:36px}
+@media(prefers-reduced-motion:no-preference){.done .ok{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3)}}.step{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+pre{white-space:pre-wrap;background:rgba(127,127,127,.12);border-radius:var(--r);padding:12px;font-size:13px;max-height:200px;overflow:auto}
+.foot{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;margin:0}
+@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr)}.pitch{position:static}.bn{display:none}.lead{font-size:16px;margin-bottom:0}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="mark" id="mark" aria-hidden="true"></div>
+<section class="pitch">
+<div class="eyebrow" id="eb">Cadastro de cliente</div>
+<h1 id="h1">Seu cadastro</h1>
+<p class="lead" id="lead">Leva menos de 2 minutos.</p>
+<ul class="bn" id="bn"></ul>
+</section>
+
+<section class="card">
+<form id="form" novalidate>
+<div class="prog" id="prog"><div class="on"><i></i><span>Você</span></div><div><i></i><span>Contato e entrega</span></div><div><i></i><span>Preferências</span></div></div>
+
+<fieldset class="step" data-s="0">
+<h2>Quem é você?</h2><p class="sub">Para a gente te chamar pelo nome.</p>
+<label class="f">Você é</label>
+<div class="chips"><input type="radio" name="tipo" id="t-pf" value="PF" checked><label for="t-pf">Pessoa física</label><input type="radio" name="tipo" id="t-pj" value="PJ"><label for="t-pj">Empresa (CNPJ)</label></div>
+<label class="f" for="nome" id="lnome">Nome completo</label><input type="text" id="nome" autocomplete="name" placeholder="Seu nome" maxlength="120">
+<div class="row">
+<div><label class="f" for="doc" id="ldoc">CPF <small>(opcional)</small></label><input type="text" id="doc" inputmode="numeric" maxlength="20"></div>
+<div><label class="f" for="nasc" id="lnasc">Aniversário <small>(opcional)</small></label><input type="date" id="nasc"></div>
+</div>
+</fieldset>
+
+<fieldset class="step" data-s="1" hidden>
+<h2>Onde te encontrar</h2><p class="sub">Usamos só para seus pedidos e entregas.</p>
+<div class="row">
+<div><label class="f" for="tel">WhatsApp</label><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="(19) 99999-9999" maxlength="20"></div>
+<div><label class="f" for="email">E-mail <small>(opcional)</small></label><input type="email" id="email" autocomplete="email" placeholder="voce@email.com" maxlength="120"></div>
+</div>
+<label class="f" for="insta">Instagram <small>(opcional)</small></label><input type="text" id="insta" placeholder="@seuperfil" maxlength="60">
+<div class="row">
+<div><label class="f" for="cep">CEP</label><input type="text" id="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></div>
+<div><label class="f" for="cidade">Cidade / UF</label><input type="text" id="cidade" autocomplete="address-level2" placeholder="Campinas / SP" maxlength="80"></div>
+</div>
+<label class="f" for="end">Rua, número e complemento</label><input type="text" id="end" autocomplete="street-address" maxlength="200">
+</fieldset>
+
+<fieldset class="step" data-s="2" hidden>
+<h2>Do seu jeito</h2><p class="sub">Assim a gente já sabe como te atender melhor.</p>
+<label class="f">Forma de pagamento que você mais usa</label>
+<div class="chips" id="pagc"></div>
+<label class="f">Como conheceu a gente?</label>
+<div class="chips" id="orgc"></div>
+<label class="f" for="obs">Algo mais que a gente deva saber? <small>(opcional)</small></label><textarea id="obs" rows="3" maxlength="500" placeholder="Tamanho, cor preferida, datas especiais…"></textarea>
+<label class="lgpd"><input type="checkbox" id="lgpd"><span>Autorizo o uso destes dados para atendimento, entregas e comunicação sobre meus pedidos, conforme a LGPD. Posso pedir a exclusão a qualquer momento.</span></label>
+</fieldset>
+
+<div class="err" id="err" role="alert"></div>
+<div class="nav"><button type="button" class="btn ghost" id="back" hidden>Voltar</button><button type="submit" class="btn" id="next">Continuar</button></div>
+</form>
+
+<div class="done" id="done" hidden aria-live="polite">
+<div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div>
+<h2 id="dh">Cadastro recebido!</h2>
+<p class="sub" id="dp">Obrigado. Seus dados já chegaram para a gente e você pode fechar esta página.</p>
+</div>
+
+<div class="done" id="wa" hidden aria-live="polite">
+<h2 id="wh">Falta só um toque</h2>
+<p class="sub" id="wp">Toque no botão para enviar seu cadastro pelo WhatsApp. A mensagem já vai pronta.</p>
+<a class="btn" id="wal" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+<div class="nav"><button type="button" class="btn ghost" id="copy">Copiar mensagem</button><button type="button" class="btn ghost" id="fix">Corrigir dados</button></div>
+<pre id="msg"></pre>
+</div>
+</section>
+<p class="foot" id="foot">Seus dados ficam só com a empresa que te enviou este link.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const B={
+ overmove:{n:'OVERMOVE',wa:'',mark:'OVMV',eb:'Cadastro OVERMOVE',h:'Entre<br>pro time.<br><em>Mova-se.</em>',lead:'Faça seu cadastro uma vez e a gente cuida do resto. Seus próximos pedidos ficam mais rápidos e você fica por dentro de tudo.',bn:['Pedidos mais rápidos, sem repetir seus dados','Novidades e lançamentos direto no seu WhatsApp','Atendimento que já conhece seu tamanho e suas preferências'],dh:'Você está<br><em>dentro.</em>',dp:'Cadastro feito. A partir de agora, é só pedir que a gente já sabe tudo.'},
+ merakis:{n:'Merakis',wa:'5519992478003',mark:'M',eb:'Merakis Personalizados',h:'Que bom ter<br>você aqui!',lead:'Cada peça da Merakis é feita pensando em alguém. Conta um pouquinho sobre você e seus próximos pedidos ficam ainda mais fáceis.',bn:['Pedidos mais rápidos, sem repetir endereço','Novidades e datas especiais avisadas no WhatsApp','A gente lembra das suas preferências'],dh:'Prontinho!',dp:'Seu cadastro chegou certinho. Agora é só escolher o próximo presente.'},
+ zinara:{n:'Zinara',wa:'',mark:'',eb:'Zinara',h:'Um cadastro,<br><em>muitos cuidados.</em>',lead:'Deixe seus dados uma única vez e receba seus pedidos com a atenção e o cuidado que a Zinara tem com cada detalhe.',bn:['Pedidos mais ágeis, sem repetir informações','Lançamentos e novidades em primeira mão','Atendimento que lembra das suas preferências'],dh:'Cadastro<br><em>recebido.</em>',dp:'Obrigado pela confiança. Seus dados já estão com a gente.'}
+};
+const PAG=['Pix','Cartão de crédito','Cartão de débito','Boleto','Dinheiro','Transferência'];
+const ORG=['Instagram','Indicação','Google','WhatsApp','Loja / evento','Outro'];
+const $=i=>document.getElementById(i);
+const chips=(id,name,arr)=>$(id).innerHTML=arr.map((x,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${x}"><label for="${name}${i}">${x}</label>`).join('');
+chips('pagc','pag',PAG);chips('orgc','origem',ORG);
+let key='';
+function brand(){
+ key=(location.hash||'').slice(1).toLowerCase();const b=B[key];
+ document.documentElement.dataset.brand=b?key:'';
+ document.title=b?'Cadastro '+b.n:'Cadastro de cliente';
+ $('eb').textContent=b?b.eb:'Cadastro de cliente';
+ $('h1').innerHTML=b?b.h:'Seu cadastro';
+ $('lead').textContent=b?b.lead:'Leva menos de 2 minutos.';
+ $('bn').innerHTML=(b?b.bn:[]).map(x=>`<li>${x}</li>`).join('');
+ $('mark').textContent=b?b.mark:'';
+ $('dh').innerHTML=b?b.dh:'Cadastro recebido!';if(b)$('dp').textContent=b.dp;
+ $('foot').textContent=b?'Seus dados ficam só com a '+b.n+'.':'Seus dados ficam só com a empresa que te enviou este link.';
+}
+brand();addEventListener('hashchange',brand);
+const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:''};
+function tipo(){const pj=val('tipo')==='PJ';$('lnome').textContent=pj?'Razão social':'Nome completo';$('ldoc').innerHTML=(pj?'CNPJ':'CPF')+' <small>(opcional)</small>';$('lnasc').innerHTML=(pj?'Data de abertura':'Aniversário')+' <small>(opcional)</small>'}
+document.querySelectorAll('input[name=tipo]').forEach(r=>r.addEventListener('change',tipo));
+$('cep').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d});
+let step=0;
+function show(){document.querySelectorAll('.step').forEach(f=>f.hidden=+f.dataset.s!==step);document.querySelectorAll('#prog>div').forEach((d,i)=>d.classList.toggle('on',i<=step));$('back').hidden=step===0;$('next').textContent=step===2?'Enviar cadastro':'Continuar';$('err').textContent=''}
+function check(){
+ if(step===0&&$('nome').value.trim().length<2)return'Escreva seu nome para continuar.';
+ if(step===1){if($('tel').value.replace(/\D/g,'').length<10)return'Coloque seu WhatsApp com DDD.';if(!$('cidade').value.trim())return'Coloque sua cidade.';const em=$('email').value.trim();if(em&&!/^\S+@\S+\.\S+$/.test(em))return'Confira seu e-mail.'}
+ if(step===2&&!$('lgpd').checked)return'Marque a autorização para enviar.';
+ return'';
+}
+$('back').addEventListener('click',()=>{step--;show()});
+const F=['tipo','nome','doc','nasc','tel','email','insta','cep','cidade','end','pag','origem','obs'];
+const LBL={tipo:'Tipo',nome:'Nome',doc:'Documento',nasc:'Data',tel:'WhatsApp',email:'E-mail',insta:'Instagram',cep:'CEP',cidade:'Cidade',end:'Endereço',pag:'Pagamento preferido',origem:'Como conheceu',obs:'Observações'};
+const get=f=>(f==='tipo'||f==='pag'||f==='origem'?val(f):$(f).value).trim();
+function b64(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+const cfg=window.CONFIG||{};
+const sb=window.supabase&&cfg.url&&cfg.key?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}}):null;
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const er=check();if(er){$('err').textContent=er;return}
+ if(step<2){step++;show();$('form').scrollIntoView({block:'start',behavior:'smooth'});return}
+ const d={};F.forEach(f=>d[f]=get(f));
+ const b=B[key];const hoje=new Date().toLocaleDateString('sv');
+ $('next').disabled=true;$('next').textContent='Enviando…';
+ let ok=false;
+ if(sb&&b){const dados={};F.forEach(f=>{if(d[f])dados[f]=d[f].slice(0,500)});Object.assign(dados,{desde:hoje,criado:hoje,viaLink:true,lgpd:true});
+  try{const r=await sb.from('itens').insert({colecao:'clientes',marca:key,dados});ok=!r.error}catch{}}
+ $('next').disabled=false;$('next').textContent='Enviar cadastro';
+ if(ok){$('form').hidden=true;$('done').hidden=false;scrollTo(0,0);return}
+ const payload={v:1,marca:b?key:'',enviado:hoje,...d};
+ const txt='Olá! Segue meu cadastro'+(b?' na '+b.n:'')+':\n\n'+F.filter(f=>d[f]).map(f=>LBL[f]+': '+d[f]).join('\n')+'\n\nCódigo do cadastro (não apague):\nCEOS1:'+b64(JSON.stringify(payload));
+ $('msg').textContent=txt;
+ if(sb){$('wh').textContent='Não conseguimos enviar agora';$('wp').textContent='Envie seu cadastro pelo WhatsApp com o botão abaixo. A mensagem já vai pronta.'}
+ const num=b&&b.wa?b.wa:'';
+ $('wal').href=(num?'https://wa.me/'+num:'https://api.whatsapp.com/send')+'?text='+encodeURIComponent(txt);
+ $('form').hidden=true;$('wa').hidden=false;scrollTo(0,0);
+});
+$('fix').addEventListener('click',()=>{$('wa').hidden=true;$('form').hidden=false});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Copiada'}catch{$('copy').textContent='Selecione e copie abaixo'}});
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-brand="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompanhe seu pedido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;900&family=Poppins:wght@400;500;600;700&family=Yellowtail&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f3f6;--ink:#16141b;--mute:#5f5c68;--acc:#16141b;--on:#fff;--card:#fff;--line:#d9d6df;--deep:#16141b;--hf:Inter,sans-serif;--bf:Inter,sans-serif;--r:14px}
+[data-brand=overmove]{color-scheme:dark;--bg:#0E0D12;--ink:#fff;--mute:#B5AEC2;--acc:#F26A2E;--on:#fff;--card:#1a1426;--line:rgba(140,132,160,.34);--deep:#281243;--hf:Inter,sans-serif;--bf:Inter,sans-serif;--r:6px}
+[data-brand=merakis]{--bg:#f8eee4;--ink:#2e170c;--mute:#6f5243;--acc:#b4471c;--on:#fff8f0;--card:#fffaf4;--line:#e6d2c0;--deep:#3a1d10;--hf:Yellowtail,cursive;--bf:Poppins,sans-serif;--r:18px}
+[data-brand=zinara]{--bg:#EDE8DF;--ink:#1F2419;--mute:#5E5B4E;--acc:#3F4A2E;--on:#F7F4EE;--card:#F7F4EE;--line:#D6CEBF;--deep:#1F2419;--gold:#A88B5A;--hf:"Bodoni Moda",serif;--bf:"Hanken Grotesk",sans-serif;--r:6px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--bf);overflow-x:clip;min-height:100vh}
+.top{background:var(--deep);color:#fff;padding:28px 20px 90px}
+.top div,main{max-width:620px;margin:0 auto}
+.brand{font-size:14px;opacity:.85;font-weight:600}
+h1{font-family:var(--hf);font-weight:400;font-size:clamp(38px,8vw,56px);line-height:1;margin:10px 0 6px}
+[data-brand=overmove] h1{font-weight:900;text-transform:uppercase;letter-spacing:-.04em}
+.top p{margin:0;opacity:.85}
+main{padding:0 14px 40px;margin-top:-64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r) + 8px);padding:22px;margin-bottom:14px}
+.now{display:flex;gap:16px;align-items:center}
+.pulse{width:56px;height:56px;border-radius:50%;background:var(--acc);flex:none;display:grid;place-items:center;color:var(--on);position:relative}
+.pulse svg{width:28px;height:28px}
+.pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--acc);opacity:.35}
+@media(prefers-reduced-motion:no-preference){.pulse.live::after{animation:pl 1.8s ease-out infinite}@keyframes pl{from{transform:scale(.85);opacity:.6}to{transform:scale(1.35);opacity:0}}}
+.now b{display:block;font-size:22px;line-height:1.2}
+.now span{color:var(--mute)}
+.bar{display:flex;gap:6px;margin:20px 0 4px}.bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}.bar i.on{background:var(--acc)}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:10px 0;position:relative}
+.steps li::before{content:"";position:absolute;left:13px;top:34px;bottom:-10px;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .d{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--on);z-index:1}
+.steps li.on .d{background:var(--acc);border-color:var(--acc)}
+.steps li.on::before{background:var(--acc)}
+.steps .d svg{width:14px;height:14px}
+.steps b{display:block}.steps small{color:var(--mute)}
+.steps time{color:var(--mute);font-size:14px;white-space:nowrap}
+.steps li:not(.on){color:var(--mute)}
+h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.it{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:var(--r);background:var(--acc);color:var(--on);text-decoration:none;font-weight:600;margin-top:12px}
+.code{font:600 16px ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:10px;padding:10px 12px;margin-top:8px}
+.foot{text-align:center;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div><div class="brand" id="brand">Acompanhe seu pedido</div><h1 id="h1">Carregando…</h1><p id="sub"></p></div></header>
+<main>
+<section class="card" id="nowc" hidden><div class="now"><div class="pulse live" id="pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg></div><div><b id="nowt"></b><span id="nows"></span></div></div><div class="bar" id="bar"></div></section>
+<section class="card" id="stepc" hidden><h2>Etapas</h2><ol class="steps" id="steps"></ol></section>
+<section class="card" id="envc" hidden><h2>Entrega</h2><div id="env"></div></section>
+<section class="card" id="itc" hidden><h2>Seu pedido</h2><div id="its"></div></section>
+<section class="card" id="err" hidden><b>Não encontramos este pedido.</b><p>Confira se o link está completo ou fale com a gente pelo WhatsApp.</p></section>
+<p class="foot" id="upd"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const B={merakis:'Merakis',zinara:'Zinara',overmove:'OVERMOVE'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ET=['Aprovada','Produção','Finalizado','Entrega'];
+const TXT={'Cotação':['Aguardando sua aprovação','Assim que você aprovar, seu pedido entra na fila.'],'Aprovada':['Pedido confirmado','Recebemos seu pedido e ele já está na fila.'],'Produção':['Em produção','Seu pedido está sendo feito com carinho.'],'Finalizado':['Pronto!','Seu pedido ficou pronto e vai sair para entrega.'],'Entrega':['Entregue','Seu pedido foi entregue. Obrigado!'],'Recusada':['Cotação encerrada','Fale com a gente se quiser retomar.']};
+const LBL={'Aprovada':'Pedido confirmado','Produção':'Em produção','Finalizado':'Pronto','Entrega':'Entregue'};
+const ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+const dt=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const dBR=s=>s?new Date(s+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}):'';
+function track(e){const c=String(e.codigo||'').trim().toUpperCase();if(/^Correios/.test(e.metodo||'')&&c)return'https://rastreamento.correios.com.br/app/index.php?objetos='+encodeURIComponent(c);const l=String(e.link||'');return/^https:\/\//i.test(l)?l:''}
+const cfg=window.CONFIG||{};
+const sb=window.supabase&&cfg.url&&cfg.key?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}}):null;
+const tok=(location.hash||'').slice(1);
+async function load(){
+ if(!sb||tok.length<16){$('h1').textContent='Pedido não encontrado';$('err').hidden=false;return}
+ const {data,error}=await sb.rpc('acompanhar',{t:tok});
+ if(error||!data||!data.pedido){$('h1').textContent='Pedido não encontrado';$('err').hidden=false;return}
+ const p=data.pedido,e=data.envio;const et=p.etapa||'Aprovada';
+ document.documentElement.dataset.brand=B[p.marca]?p.marca:'';
+ $('brand').textContent=(B[p.marca]||'')+(p.numero?' · pedido '+p.numero:'');
+ $('h1').textContent=p.cliente?'Oi, '+p.cliente+'!':'Seu pedido';
+ const moving=!!(e&&e.status&&!['Preparando','Entregue'].includes(e.status)&&(et==='Finalizado'||et==='Entrega'));
+ const done=et==='Entrega'&&!moving||!!(e&&e.status==='Entregue');
+ $('sub').textContent=p.data&&!done?'Previsão: '+dBR(p.data):'';
+ let [t,sub]=TXT[et]||TXT.Aprovada;
+ if(done)[t,sub]=TXT.Entrega;
+ else if(moving){t=e.status==='Saiu para entrega'?'Saiu para entrega':e.status==='Problema'?'Estamos resolvendo a entrega':'A caminho';sub=(e.metodo||'')+(e.previsao?' · previsão '+dBR(e.previsao):'')}
+ $('nowt').textContent=t;$('nows').textContent=sub;$('nowc').hidden=false;$('pulse').classList.toggle('live',!done);
+ const idx=done?3:Math.min(ET.indexOf(et),2);
+ $('bar').innerHTML=ET.map((x,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('');
+ const h={};(p.historico||[]).forEach(x=>h[x.etapa]=x.em);
+ $('steps').innerHTML=ET.map((x,i)=>`<li class="${i<=idx?'on':''}"><span class="d">${i<=idx?ck:''}</span><div><b>${LBL[x]}</b>${x==='Entrega'&&e&&e.metodo?`<small>${esc(e.metodo)}</small>`:''}</div><time>${i<=idx?esc(dt(h[x])):''}</time></li>`).join('');
+ $('stepc').hidden=et==='Cotação'||et==='Recusada';
+ if(e&&(e.codigo||track(e)||e.metodo)){const u=track(e);$('env').innerHTML=`<b>${esc(e.metodo||'Entrega')}</b> · ${esc(e.status||'')}${e.codigo?`<div class="code">${esc(e.codigo)}</div>`:''}${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Rastrear entrega</a>`:''}`;$('envc').hidden=false}else $('envc').hidden=true;
+ if(p.itens&&p.itens.length){$('its').innerHTML=p.itens.map(i=>`<div class="it"><span>${esc(i.nome)}</span><span>${esc(i.qtd)}x</span></div>`).join('');$('itc').hidden=false}
+ $('upd').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Esta página se atualiza sozinha.';
+}
+load();setInterval(()=>{if(!document.hidden)load()},30000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
