@@ -179,7 +179,7 @@ const isVenda=x=>!['Cotação','Recusada'].includes(etapa(x));
 const MET=['Correios PAC','Correios SEDEX','Correios Mini Envios','Uber Moto / Flash','99 Entrega','Lalamove','Loggi','Jadlog','Motoboy próprio','Retirada','Outro'];
 const ST_E=['Preparando','Postado','Em trânsito','Saiu para entrega','Entregue','Problema'];
 const ST_EC={'Preparando':'#6b6873','Postado':'#3b62d8','Em trânsito':'#3b62d8','Saiu para entrega':'#c97a00','Entregue':'#1f8a4c','Problema':'#c81414'};
-const COLS=['tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','financeiro','metricas','decisoes','clientes'];
+const COLS=['tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','contas','ajustes','financeiro','metricas','decisoes','clientes'];
 const D={};COLS.forEach(c=>D[c]=[]);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -204,6 +204,7 @@ const I={
  fornecedores:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18v2a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM5 13v8h14v-8M10 21v-5h4v5"/></svg>',
  clientes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M18 15c2.5.6 4 2.6 4 6"/></svg>',
  receber:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
+ ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
  links:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
  moto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h6l3-6h-4l-2-4H8M14 7h3"/></svg>',
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
@@ -312,7 +313,7 @@ function waMsg(e){const c=cli(e.cliente)||cli(venda(e.venda)?.cliente)||{};const
 
 /* Navegação */
 let route='geral',sec={},cliM='',q='',wk=0,semM='',envM='',envF='ativos';
-const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['receber','A receber'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro']];
+const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['receber','A receber'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro'],['ajustes','Ajustes e cópia']];
 function nav(){
  const act=D.envios.filter(x=>x.status==='Problema').length;
  const item=([k,n])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${M[k]?`<span class="sq" style="background:${M[k].c}">${M[k].l}</span>`:I[k]}<span class="lbl">${esc(n)}</span>${k==='envios'&&act?`<span class="n">${act}</span>`:''}${k==='receber'&&cobrarN()?`<span class="n">${cobrarN()}</span>`:''}</a>`;
@@ -329,7 +330,7 @@ function render(force){
  pending=false;
  if(!ready)return;
  nav();
- ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
+ ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,ajustes:vAjustes,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>pending&&render(),0));
 function band(title,sub,color,letter,extra){$('band').innerHTML=`<section class="hero" style="--b:${color};background:${color}">${letter?`<div class="big" aria-hidden="true">${esc(letter)}</div>`:''}<h1>${title}</h1><p>${sub}</p>${extra||''}</section>`}
@@ -485,6 +486,18 @@ async function pagarParc(id,i){const x=venda(id);if(!x||!x.parcelas?.[i])return;
  try{await put('vendas',id,d);toast('Parcela marcada como paga');if(d.parcelas.every(p=>p.pago))quitOffer({...d,id})}catch{toast('Não deu para salvar.')}}
 let rcM='';
 function parcLine(p,late){const v=p.v,n=(v.parcelas||[]).length;const at=atraso(p);return`<article class="rc ${late?'late':''}" style="--b:${M[v.marca]?.c||'#888'}"><div><b>${esc(cliName(v.cliente)||'Cliente avulso')}</b> ${tag(v.marca)}<p class="note">${esc(v.numero||'')} · ${p.rot==='Entrada'?'Entrada':'Parcela '+esc(p.rot||(p.i+1)+'/'+n)} · ${p.venc===today()?'vence hoje':at?`venceu ${dDM(p.venc)} (${at} dia${at>1?'s':''} de atraso)`:'vence '+dDM(p.venc)}</p></div><strong>${R(p.valor)}</strong><div class="acts"><a class="btn sm ${late?'pri':''}" href="${esc(waTo(v,cobrMsg(p)))}" target="_blank" rel="noopener">Cobrar no WhatsApp</a><button class="btn sm" data-pago="${esc(v.id)}" data-i="${p.i}">Marcar paga</button><button class="btn sm" data-ped="${esc(v.id)}">Abrir</button></div></article>`}
+/* Aviso diário no celular (web push). Só aparece com CONFIG.vapid preenchido. */
+let pushOn=null;
+const pushOk=()=>mode==='sb'&&cfg.vapid&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function avisoBtn(){if(!pushOk())return'';if(pushOn===null){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(x=>{pushOn=!!x&&Notification.permission==='granted';if(route==='receber')render(true)}).catch(()=>{pushOn=false});return''}
+ return`<div class="tools"><p class="note" style="margin:0">${pushOn?'Avisos ligados neste celular: todo dia às 8h chega uma notificação com quem cobrar.':'Receba todo dia às 8h uma notificação no celular com as cobranças do dia.'}</p><span class="sp"></span><button class="btn ${pushOn?'':'pri'}" data-push="${pushOn?'off':'on'}">${pushOn?'Desligar avisos':'Avisar no celular'}</button></div>`}
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushToggle(on){try{const reg=await navigator.serviceWorker.ready;
+ if(on){const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Sem permissão de notificação. Libere nas configurações do navegador.');return}
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(cfg.vapid)});
+  const {error}=await sb.from('push_inscricoes').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});if(error)throw error;pushOn=true;toast('Pronto! Os avisos chegam todo dia às 8h.')}
+ else{const sub=await reg.pushManager.getSubscription();if(sub){await sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}pushOn=false;toast('Avisos desligados neste celular.')}
+ render(true)}catch(e){toast('Não deu para '+(on?'ligar':'desligar')+' os avisos agora.')}}
 function cobrarAviso(){const hj=parcAbertas().filter(p=>p.venc&&p.venc<=today()).sort((a,b)=>String(a.venc).localeCompare(String(b.venc)));if(!hj.length)return'';
  return`<a class="aviso" href="#receber"><b>${hj.length} ${hj.length>1?'cobranças':'cobrança'} para hoje · ${R(sum(hj))}</b><span>${hj.slice(0,4).map(p=>`${esc(cliName(p.v.cliente)||'Cliente avulso')} ${R(p.valor)} ${atraso(p)?'· '+atraso(p)+'d de atraso':'· vence hoje'}`).join('<br>')}${hj.length>4?`<br>e mais ${hj.length-4}`:''}</span><em>Ver em A receber ›</em></a>`}
 function vReceber(){
@@ -493,7 +506,7 @@ function vReceber(){
  const rec=parcAll().filter(p=>p.pago&&(!rcM||p.v.marca===rcM)&&(p.pagoEm||'').startsWith(m));
  band('A receber','Parcelas dos pedidos que ainda vão entrar','#16141b','',`<div class="kpis"><div class="kpi"><span>Total a receber</span><strong>${R(sum(ab))}</strong><em>${ab.length} parcela${ab.length===1?'':'s'}</em></div><div class="kpi"><span>Vence este mês</span><strong>${R(sum(ab.filter(p=>(p.venc||'').startsWith(m)&&p.venc>=today())))}</strong></div><div class="kpi" style="${hoje.length?'background:#c81414;border-color:#c81414':''}"><span>Para cobrar hoje</span><strong>${R(sum(hoje))}</strong><em>${hoje.length?hoje.length+' vencida'+(hoje.length>1?'s':'')+' ou de hoje':'nada vencido'}</em></div><div class="kpi"><span>Recebido no mês</span><strong>${R(sum(rec))}</strong></div></div>`);
  $('app').innerHTML=`<div class="tools"><div class="chips"><button class="btn ${!rcM?'on':''}" data-rm="">Todas</button>${MK.map(k=>`<button class="btn ${rcM===k?'on':''}" data-rm="${k}">${esc(M[k].n)}</button>`).join('')}</div></div>
-<h2 id="cobrar">Cobrar hoje</h2>${hoje.length?`<div class="rcl">${hoje.map(p=>parcLine(p,true)).join('')}</div>`:`<div class="empty">Nenhuma parcela vencida ou vencendo hoje. 🎉</div>`}
+${avisoBtn()}<h2 id="cobrar">Cobrar hoje</h2>${hoje.length?`<div class="rcl">${hoje.map(p=>parcLine(p,true)).join('')}</div>`:`<div class="empty">Nenhuma parcela vencida ou vencendo hoje. 🎉</div>`}
 <h2 style="margin-top:24px">Próximas parcelas</h2>${prox.length?`<div class="rcl">${prox.map(p=>parcLine(p,false)).join('')}</div>`:`<div class="empty">Nenhuma parcela futura. Para parcelar uma venda, abra o pedido e use “Pagamento parcelado”.</div>`}
 <p class="note" style="margin-top:18px">Só entram pedidos aprovados (cotações e recusados ficam de fora). As parcelas não são lançadas no Financeiro, para o mesmo dinheiro não ser contado duas vezes.</p>`;
 }
@@ -570,7 +583,7 @@ function previa(d){const n=phone(cli(d.cliente)?.tel);window.open((n?'https://wa
 function cotMsg(d){const c=cli(d.cliente)||{};const first=String(c.nome||'').split(' ')[0];return`Oi${first?', '+first:''}! Segue a cotação ${d.numero||''} da ${M[d.marca].n}:\n\n`+(d.itens||[]).map(i=>`${i.qtd}x ${i.nome} · ${R(i.qtd*i.preco)}`).join('\n')+(d.cupomDesc?`\nCupom ${d.cupom.codigo}: −${R(d.cupomDesc)}`:'')+(d.desconto?`\nDesconto: −${R(d.desconto)}`:'')+(d.frete?`\nFrete: ${R(d.frete)}`:'')+`\n*Total: ${R(d.valor)}*`+(d.validade?`\nVálida até ${dBR(d.validade)}`:'')+(d.prazo?`\nProdução: ${d.prazo}`:'')+(d.condicoes?`\n${d.condicoes}`:'')}
 
 /* PDF da cotação */
-const LIBS={h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
+const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
 const loadJS=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const PDFT={
  merakis:{bg:'#f6eee3',band:'#4d1e00',bandInk:'#f6eee3',ink:'#2b1306',soft:'#6b4a36',acc:'#b82601',line:'#e6d6c2',card:'#fffaf3',hf:'Yellowtail,cursive',hs:'64px',bf:'Poppins,sans-serif',up:false,title:'Orçamento',logo:'<img src="logo-merakis.svg" style="width:84px;height:84px;object-fit:contain;background:#f6eee3;border-radius:50%;padding:12px">',sign:"Meraki's",foot:'WhatsApp (19) 99247-8003'},
@@ -608,6 +621,43 @@ async function gerarPDF(d){
  }catch(e){toast('Não deu para gerar o PDF.')}finally{el.innerHTML=''}
 }
 
+/* Ajustes e cópia de segurança */
+const NOMES={tarefas:'Tarefas',projetos:'Projetos',vendas:'Pedidos',envios:'Envios',produtos:'Produtos',fornecedores:'Fornecedores',perdas:'Perdas',cupons:'Cupons',contas:'Contas a pagar',ajustes:'Ajustes',financeiro:'Financeiro',metricas:'Métricas',decisoes:'Decisões',clientes:'Clientes'};
+const allItems=()=>COLS.flatMap(c=>D[c].map(x=>{const {id,marca,...dados}=x;return{id,colecao:c,marca,dados}}));
+const stamp=()=>new Date().toLocaleString('sv').replace(/[: ]/g,'-').slice(0,16);
+async function baixar(nome,blob){if(mode==='claude'){const dl=await window.claude?.use?.('downloads');if(!dl){toast('Este navegador não deixa baixar arquivos aqui.');return false}try{await dl.save({filename:nome,data:blob});return true}catch(e){toast(e?.code==='declined'?'Download cancelado.':'Não deu para baixar.');return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
+function cellOf(v){if(v==null)return'';if(Array.isArray(v)||typeof v==='object')return JSON.stringify(v);return v}
+async function backupExcel(){toast('Preparando a planilha…');try{await loadJS(LIBS.xlsx)}catch{toast('Não consegui carregar o gerador de planilha. Confira a internet.');return}
+ const wb=XLSX.utils.book_new();let n=0;
+ for(const c of COLS){const its=D[c];if(!its.length)continue;const keys=[...new Set(its.flatMap(x=>Object.keys(x)))].filter(k=>k!=='id'&&k!=='marca');
+  const extra=['vendas','envios'].includes(c)?['cliente_nome']:[];
+  const data=its.map(x=>{const r={marca:M[x.marca]?.n||x.marca};if(extra.length)r.cliente_nome=cliName(x.cliente);keys.forEach(k=>r[k]=cellOf(x[k]));r.id=x.id;return r});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data,{header:['marca',...extra,...keys,'id']}),(NOMES[c]||c).slice(0,31));n+=its.length}
+ if(!n){toast('Ainda não há dados para baixar.');return}
+ const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ if(await baixar(`central-das-marcas ${stamp()}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})))toast('Planilha baixada')}
+async function backupJSON(){const its=allItems();if(!its.length){toast('Ainda não há dados para baixar.');return}
+ const blob=new Blob([JSON.stringify({app:'central-das-marcas',versao:1,em:new Date().toISOString(),itens:its})],{type:'application/json'});
+ if(await baixar(`copia-central-das-marcas ${stamp()}.json`,blob)){try{localStorage.setItem('ceos-ultima-copia',today())}catch{}toast('Cópia de segurança baixada');render(true)}}
+let restPend=null;
+function lerCopia(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='central-das-marcas'||!Array.isArray(j.itens))throw 0;
+  const ok=j.itens.filter(x=>x&&x.id&&COLS.includes(x.colecao)&&M[x.marca]&&x.dados&&typeof x.dados==='object');if(!ok.length)throw 0;
+  restPend=ok;const cnt={};ok.forEach(x=>cnt[x.colecao]=(cnt[x.colecao]||0)+1);
+  openOv(`<h3>Restaurar cópia de segurança</h3><p>Cópia de ${esc(new Date(j.em).toLocaleString('pt-BR'))} com ${ok.length} registros:</p><p class="note">${Object.entries(cnt).map(([c,n])=>`${esc(NOMES[c]||c)}: ${n}`).join(' · ')}</p><p>Os registros da cópia voltam como estavam nela. O que foi criado depois da cópia continua no app, nada é apagado.</p><div class="foot"><span class="sp"></span><button class="btn" data-act="cancel">Cancelar</button><button class="btn del" data-rest="1">Restaurar ${ok.length} registros</button></div>`)}catch{toast('Esse arquivo não é uma cópia de segurança deste app.')}};r.readAsText(file)}
+async function restaurar(btn){if(!restPend)return;if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='Toque de novo para confirmar';return}
+ const its=restPend;restPend=null;btn.disabled=true;btn.textContent='Restaurando…';
+ try{if(mode==='claude'){for(const x of its)await db.doc(x.colecao+'/'+x.id).set({...x.dados,marca:x.marca})}
+  else{const em=new Date().toISOString();fila.set([...fila.get(),...its.map(x=>({t:'up',row:{id:x.id,colecao:x.colecao,marca:x.marca,dados:x.dados},em}))]);rows=withQueue(rows);show(rows);saveCache();await flush()}
+  closeOv();toast(its.length+' registros restaurados')}catch{closeOv();toast('Não deu para restaurar tudo. Tente de novo.')}}
+function vAjustes(){
+ const ult=(()=>{try{return localStorage.getItem('ceos-ultima-copia')}catch{return null}})();const tot=allItems().length;
+ band('Ajustes e cópia','Cópia de segurança dos dados e configurações das marcas','#16141b','');
+ $('app').innerHTML=`<h2>Cópia de segurança</h2>
+<div class="info"><div><span>Registros no app</span><b>${N(tot)}</b></div><div><span>Última cópia neste aparelho</span><b class="${!ult||ult<daysAgo(7)?'warn':''}">${ult?dBR(ult):'Nunca'}</b></div></div>
+<div class="tools" style="margin-top:12px"><button class="btn pri" data-bk="json">Baixar cópia de segurança</button><button class="btn" data-bk="xlsx">Baixar em Excel</button><label class="btn" for="restf">Restaurar uma cópia</label><input id="restf" type="file" accept="application/json,.json" hidden></div>
+<p class="note">A cópia de segurança (arquivo .json) serve para trazer tudo de volta se algo for apagado sem querer. Guarde no Google Drive ou no e-mail. O Excel é para abrir e consultar: uma aba para cada parte do app. Uma vez por semana é um bom ritmo.</p>`+(typeof taxasHTML==='function'?taxasHTML():'');
+}
 function vLinks(){
  band('Links de cadastro',mode==='sb'?'Mande o link da marca. Quando o cliente envia, ele cai direto em Clientes.':'Mande o link da marca. O cliente preenche e envia pelo WhatsApp.','#16141b','');
  $('app').innerHTML=`<div class="steps"><div><b>1</b>Copie o link da marca e mande para o cliente.</div><div><b>2</b>O cliente preenche um formulário com a cara da marca.</div><div><b>3</b>${mode==='sb'?'Ele aparece na hora em Clientes, marcado como “via link”.':'Cole a mensagem que chegar em “Importar cadastro”, na aba Clientes.'}</div></div>`+MK.map(k=>{const u=FORM_URL+'#'+k;return`<div class="link" style="--b:${M[k].c}"><b>${esc(M[k].n)}</b><code>${esc(u)}</code><button class="btn sm" data-copy="${esc(u)}">Copiar link</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Ver formulário</a><a class="btn sm pri" href="https://api.whatsapp.com/send?text=${encodeURIComponent('Oi! Para agilizar seus pedidos, faz seu cadastro aqui, leva 2 minutinhos: '+u)}" target="_blank" rel="noopener">Mandar no WhatsApp</a></div>`}).join('')+`<p class="note">O cliente não precisa de conta. O link só mostra o formulário, nunca os dados do painel.</p>`;
@@ -726,6 +776,9 @@ document.addEventListener('click',e=>{
  if(ds.pet){ped.etapa=ds.pet;document.querySelectorAll('[data-pet]').forEach(b=>b.classList.toggle('on',b.dataset.pet===ds.pet));return}
  if(ds.iadd){document.querySelector('#itens tbody').insertAdjacentHTML('beforeend',itemRow({qtd:1},$('f_marca').value));return}
  if(ds.irm){t.closest('tr').remove();calc();return}
+ if(ds.bk){ds.bk==='xlsx'?backupExcel():backupJSON();return}
+ if(ds.rest){restaurar(t);return}
+ if(ds.push){pushToggle(ds.push==='on');return}
  if(ds.pgen){gerarParc();return}
  if(ds.padd){document.querySelector('#parcs tbody').insertAdjacentHTML('beforeend',parcRow({rot:'',venc:'',valor:''}));return}
  if(ds.prm){t.closest('tr').remove();parcSum();return}
@@ -739,6 +792,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))closeOv()});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeOv()});
+document.addEventListener('change',e=>{if(e.target.id==='restf'&&e.target.files[0]){lerCopia(e.target.files[0]);e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='fsearch'){fq=e.target.value;clearTimeout(render.t);render.t=setTimeout(()=>{const p=e.target.selectionStart;render(true);const s=$('fsearch');if(s){s.focus();try{s.setSelectionRange(p,p)}catch{}}},250);return}if(e.target.id==='search'){q=e.target.value;clearTimeout(render.t);render.t=setTimeout(()=>{const p=e.target.selectionStart;render(true);const s=$('search');if(s){s.focus();try{s.setSelectionRange(p,p)}catch{}}},250)}});
 
 /* Dados: Supabase (app próprio) ou banco do Claude (versão de teste) */

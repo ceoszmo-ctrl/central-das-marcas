@@ -1,5 +1,5 @@
 // Deixa o painel abrir sem internet. Os dados ficam no aparelho (index.html); aqui só os arquivos do app.
-const V='ceos-app-v4';
+const V='ceos-app-v5';
 const APP=['./','index.html','config.js','logo-merakis.svg','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(APP.map(u=>/^https?:/.test(u)?fetch(u,{mode:'no-cors'}).then(res=>c.put(u,res)).catch(()=>{}):c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
@@ -19,3 +19,9 @@ self.addEventListener('fetch',e=>{
  }
  // o resto (Supabase, rastreio etc.) passa direto, sem cópia
 });
+
+// Aviso diário de cobranças (só funciona depois de ligado no Supabase)
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch{d={title:'Central das marcas',body:e.data&&e.data.text()}}
+ e.waitUntil(self.registration.showNotification(d.title||'Central das marcas',{body:d.body||'',icon:'icone-192.png',badge:'icone-192.png',tag:'cobrancas',data:{url:d.url||'./index.html#receber'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=new URL(e.notification.data?.url||'./index.html#receber',self.registration.scope).href;
+ e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if(c.url.startsWith(self.registration.scope)){c.navigate(u);return c.focus()}}return self.clients.openWindow(u)}))});
