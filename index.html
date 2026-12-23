@@ -729,6 +729,20 @@ async function backupExcel(){toast('Preparando a planilha…');try{await loadJS(
 async function backupJSON(){const its=allItems();if(!its.length){toast('Ainda não há dados para baixar.');return}
  const blob=new Blob([JSON.stringify({app:'central-das-marcas',versao:1,em:new Date().toISOString(),itens:its})],{type:'application/json'});
  if(await baixar(`copia-central-das-marcas ${stamp()}.json`,blob)){try{localStorage.setItem('ceos-ultima-copia',today())}catch{}toast('Cópia de segurança baixada');render(true)}}
+/* Enviar por e-mail: o Chrome do Android só compartilha alguns tipos de arquivo (.csv e .txt sim, .xlsx não).
+   Por isso vai uma planilha .csv por parte do app (abre no Excel) e a cópia para restaurar em .txt. */
+function csvOf(c){const its=D[c];const keys=[...new Set(its.flatMap(x=>Object.keys(x)))].filter(k=>k!=='id'&&k!=='marca');const extra=['vendas','envios'].includes(c)?['cliente_nome']:[];
+ const cell=v=>{if(typeof v==='number')v=String(v).replace('.',',');else v=String(cellOf(v));return/[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=['marca',...extra,...keys,'id'];
+ return'\ufeff'+[head.join(';'),...its.map(x=>[M[x.marca]?.n||x.marca,...(extra.length?[cliName(x.cliente)]:[]),...keys.map(k=>x[k]),x.id].map(cell).join(';'))].join('\r\n')}
+async function enviarEmail(){const its=allItems();if(!its.length){toast('Ainda não há dados para enviar.');return}
+ const st=stamp(),files=COLS.filter(c=>D[c].length).map(c=>new File([csvOf(c)],`${NOMES[c]||c} ${st}.csv`,{type:'text/csv'}));
+ files.push(new File([JSON.stringify({app:'central-das-marcas',versao:1,em:new Date().toISOString(),itens:its})],`copia-para-restaurar ${st}.txt`,{type:'text/plain'}));
+ const titulo=`Cópia de segurança · Central das marcas · ${new Date().toLocaleDateString('pt-BR')}`;
+ const texto='Planilhas (.csv, abrem no Excel) e o arquivo copia-para-restaurar.txt, que serve para trazer os dados de volta em Ajustes e cópia > Restaurar uma cópia.';
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:titulo,text:texto});try{localStorage.setItem('ceos-ultima-copia',today())}catch{}render(true);return}catch(e){if(e&&e.name==='AbortError')return}}
+ // Plano B (computador ou navegador sem compartilhamento de arquivo): baixa o Excel e abre o e-mail para anexar
+ await backupExcel();location.href='mailto:?subject='+encodeURIComponent(titulo)+'&body='+encodeURIComponent('Segue em anexo a planilha da Central das marcas (anexe o arquivo .xlsx que acabou de ser baixado).');toast('Planilha baixada. Anexe ela no e-mail que abriu.')}
 let restPend=null;
 function lerCopia(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='central-das-marcas'||!Array.isArray(j.itens))throw 0;
   const ok=j.itens.filter(x=>x&&x.id&&COLS.includes(x.colecao)&&M[x.marca]&&x.dados&&typeof x.dados==='object');if(!ok.length)throw 0;
@@ -744,8 +758,8 @@ function vAjustes(){
  band('Ajustes e cópia','Cópia de segurança dos dados e configurações das marcas','#16141b','');
  $('app').innerHTML=`<h2>Cópia de segurança</h2>
 <div class="info"><div><span>Registros no app</span><b>${N(tot)}</b></div><div><span>Última cópia neste aparelho</span><b class="${!ult||ult<daysAgo(7)?'warn':''}">${ult?dBR(ult):'Nunca'}</b></div></div>
-<div class="tools" style="margin-top:12px"><button class="btn pri" data-bk="json">Baixar cópia de segurança</button><button class="btn" data-bk="xlsx">Baixar em Excel</button><label class="btn" for="restf">Restaurar uma cópia</label><input id="restf" type="file" accept="application/json,.json" hidden></div>
-<p class="note">A cópia de segurança (arquivo .json) serve para trazer tudo de volta se algo for apagado sem querer. Guarde no Google Drive ou no e-mail. O Excel é para abrir e consultar: uma aba para cada parte do app. Uma vez por semana é um bom ritmo.</p>`+(typeof taxasHTML==='function'?taxasHTML():'');
+<div class="tools" style="margin-top:12px"><button class="btn pri" data-bk="json">Baixar cópia de segurança</button><button class="btn" data-bk="xlsx">Baixar em Excel</button><button class="btn" data-bk="mail">Enviar por e-mail</button><label class="btn" for="restf">Restaurar uma cópia</label><input id="restf" type="file" accept="application/json,.json,text/plain,.txt" hidden></div>
+<p class="note">A cópia de segurança (arquivo .json) serve para trazer tudo de volta se algo for apagado sem querer. Guarde no Google Drive ou no e-mail. O Excel é para abrir e consultar: uma aba para cada parte do app. “Enviar por e-mail” abre o compartilhamento do celular: escolha o Gmail e mande para você mesmo. Vão as planilhas em .csv (abrem no Excel) e a cópia para restaurar em .txt. Uma vez por semana é um bom ritmo.</p>`+(typeof taxasHTML==='function'?taxasHTML():'');
 }
 function vLinks(){
  band('Links de cadastro',mode==='sb'?'Mande o link da marca. Quando o cliente envia, ele cai direto em Clientes.':'Mande o link da marca. O cliente preenche e envia pelo WhatsApp.','#16141b','');
@@ -874,7 +888,7 @@ document.addEventListener('click',e=>{
  if(ds.agm!==undefined){agM=ds.agm;render(true);return}
  if(ds.lm!==undefined){lcM=ds.lm;render(true);return}
  if(ds.lmes){lcMes=ds.lmes;render(true);return}
- if(ds.bk){ds.bk==='xlsx'?backupExcel():backupJSON();return}
+ if(ds.bk){ds.bk==='xlsx'?backupExcel():ds.bk==='mail'?enviarEmail():backupJSON();return}
  if(ds.rest){restaurar(t);return}
  if(ds.push){pushToggle(ds.push==='on');return}
  if(ds.pgen){gerarParc();return}

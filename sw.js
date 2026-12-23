@@ -1,5 +1,5 @@
 // Deixa o painel abrir sem internet. Os dados ficam no aparelho (index.html); aqui só os arquivos do app.
-const V='ceos-app-v6';
+const V='ceos-app-v7';
 const APP=['./','index.html','config.js','logo-merakis.svg','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png',
  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(APP.map(u=>/^https?:/.test(u)?fetch(u,{mode:'no-cors'}).then(res=>c.put(u,res)).catch(()=>{}):c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
