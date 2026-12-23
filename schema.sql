@@ -7,7 +7,7 @@ create table if not exists public.equipe (
 
 create table if not exists public.itens (
   id uuid primary key default gen_random_uuid(),
-  colecao text not null check (colecao in ('tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','financeiro','metricas','decisoes','clientes')),
+  colecao text not null check (colecao in ('tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','financeiro','metricas','decisoes','clientes')),
   marca text not null check (marca in ('merakis','zinara','overmove')),
   dados jsonb not null default '{}'::jsonb,
   criado_em timestamptz not null default now(),
@@ -40,7 +40,7 @@ create policy "cliente se cadastra" on public.itens for insert to anon
 -- Se a tabela já existia de uma versão anterior, libera as coleções novas (envios e produtos)
 alter table public.itens drop constraint if exists itens_colecao_check;
 alter table public.itens add constraint itens_colecao_check
-  check (colecao in ('tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','financeiro','metricas','decisoes','clientes'));
+  check (colecao in ('tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','financeiro','metricas','decisoes','clientes'));
 
 -- Acompanhamento do pedido pelo cliente (link com código secreto).
 -- Devolve só o essencial: etapa, datas, itens e entrega. Nada de valores, telefone ou endereço.
