@@ -19,6 +19,7 @@
 .parc{margin:14px 0;border:1px solid #e3e0ea;border-radius:14px;padding:10px 14px}.parc summary{font-weight:700;cursor:pointer;padding:4px 0}.rcl{display:flex;flex-direction:column;gap:10px}.rc{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;background:#fff;border-radius:16px;padding:14px 16px;border-left:5px solid var(--b)}.rc strong{font-size:20px}.rc.late strong{color:#c81414}.rc .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.aviso{display:grid;gap:4px;background:#c81414;color:#fff;text-decoration:none;border-radius:16px;padding:14px 18px;margin-bottom:18px}.aviso span{font-size:14px;opacity:.95}.aviso em{font-style:normal;font-weight:700;font-size:14px}
 .conta{background:#fff;border-radius:16px;padding:8px 18px;max-width:560px}.conta .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eeebf2}.conta .r:last-child{border-bottom:0}.conta .t b{font-size:18px}.conta .t{font-weight:700}.conta .neg b{color:#c81414}
 .dmx{background:#f6f4f9;border-radius:14px;padding:12px 14px;margin:10px 0}.dmx p{margin:4px 0}.warnbox{background:#fff4e5;border:1px solid #f0c27a}
+.sitebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sitebar .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}.sitesrow{margin-top:16px;align-items:center}
 #net{margin:0 0 10px;padding:9px 12px;border-radius:12px;font:600 12.5px/1.35 Manrope,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#e9e6f0}#net.off{background:#c97a00;color:#fff}#net.q{background:#3b62d8;color:#fff}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 .scroll{overflow-x:auto}
@@ -363,12 +364,12 @@ function vGeral(){
  const it=[...D.tarefas.filter(x=>x.status!=='Feito'&&x.prazo).map(x=>({d:x.prazo,t:x.titulo,k:x.marca,w:'Tarefa'})),...D.decisoes.filter(x=>x.status!=='Decidido'&&x.prazo).map(x=>({d:x.prazo,t:x.pergunta,k:x.marca,w:'Decisão'})),...D.vendas.filter(x=>['Aprovada','Produção','Finalizado'].includes(etapa(x))&&x.data).map(x=>({d:x.data,t:(x.descricao||'Pedido')+(x.cliente?' · '+cliName(x.cliente):''),k:x.marca,w:etapa(x)})),...D.envios.filter(x=>envAtivo(x)&&x.previsao).map(x=>({d:x.previsao,t:(x.metodo||'Envio')+(x.cliente?' · '+cliName(x.cliente):''),k:x.marca,w:'Entrega'}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,9);
  h+=`<div class="two"><section class="card bars"><h2>Vendas por mês</h2><div class="legend">${MK.map(k=>`<span><i style="background:${M[k].c}"></i>${esc(M[k].n)}</span>`).join('')}</div>`+ms.map(m=>`<div class="r"><span>${mBR(m)}</span><div class="stackbar">${MK.map(k=>{const v=val(k,m);return`<div class="bar-row"><div class="bar" style="--b:${M[k].c};width:${v/max*82}%"></div><span class="v">${v?R(v):''}</span></div>`}).join('')}</div></div>`).join('')+`</section>
 <section class="card"><h2>Próximos prazos</h2>${it.length?`<div class="list">${it.map(x=>`<div><span class="d ${x.d<today()?'warn':''}">${dDM(x.d)}</span>${tag(x.k)}<span class="tag">${x.w}</span><span>${esc(x.t)}</span></div>`).join('')}</div>`:`<p class="note">Nada com prazo ainda. Cadastre vendas, envios e tarefas dentro de cada marca.</p>`}</section></div>`;
- $('app').innerHTML=cobrarAviso()+pagarAviso()+agAviso()+h;
+ $('app').innerHTML=cobrarAviso()+pagarAviso()+agAviso()+h+`<div class="tools sitesrow"><b>Sites</b>${MK.map(k=>siteDe(k)?`<a class="btn sm" href="${esc(siteDe(k))}" target="_blank" rel="noopener">${esc(M[k].n)} ↗</a>`:`<a class="btn sm" href="#ajustes">${esc(M[k].n)}: adicionar link</a>`).join('')}</div>`;
 }
 
 function vMarca(){
  const k=route,m=M[k];const s=sec[k]||'vendas';
- band(esc(m.n),'Tudo da marca em um lugar',m.c,m.l,kpiHTML(k));
+ band(esc(m.n),'Tudo da marca em um lugar',m.c,m.l,kpiHTML(k)+`<div class="sitebar">${siteBtns(k)}</div>`);
  let h=`<div class="tabs" role="tablist">${SEC.map(([c,n])=>`<button class="btn ${s===c?'on':''}" data-sec="${c}" role="tab" aria-selected="${s===c}">${n}</button>`).join('')}</div>`;
  h+=`<div class="tools"><h2 style="margin:0">${SEC.find(x=>x[0]===s)[1]}</h2><span class="sp"></span><button class="btn pri" data-new="${s}" data-m="${k}">+ Adicionar</button></div>`;
  if(s==='financeiro'){const fm=by('financeiro',k).filter(x=>(x.data||'').startsWith(curM()));const e=sum(fm.filter(x=>x.tipo==='Entrada')),o=sum(fm.filter(x=>x.tipo==='Saída'));h+=`<div class="info"><div><span>Entradas no mês</span><b>${R(e)}</b></div><div><span>Saídas no mês</span><b>${R(o)}</b></div><div><span>Saldo do mês</span><b class="${e-o<0?'warn':''}">${R(e-o)}</b></div></div>`}
@@ -504,13 +505,22 @@ async function pushToggle(on){try{const reg=await navigator.serviceWorker.ready;
   const {error}=await sb.from('push_inscricoes').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});if(error)throw error;pushOn=true;toast('Pronto! Os avisos chegam todo dia às 8h.')}
  else{const sub=await reg.pushManager.getSubscription();if(sub){await sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}pushOn=false;toast('Avisos desligados neste celular.')}
  render(true)}catch(e){toast('Não deu para '+(on?'ligar':'desligar')+' os avisos agora.')}}
+/* Site de cada marca (coleção ajustes, tipo 'site') */
+const siteDoc=k=>D.ajustes.find(x=>x.marca===k&&x.tipo==='site');
+const siteDe=k=>webURL(siteDoc(k)?.url||'');
+function siteBtns(k,sm){const u=siteDe(k);const c=sm?'btn sm':'btn';return u?`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener">Abrir site ${esc(M[k].n)} ↗</a><button class="${c}" data-copy="${esc(u)}">Copiar link</button>`:`<a class="${c}" href="#ajustes">Adicionar link do site</a>`}
+function sitesHTML(){return`<h2 style="margin-top:28px">Sites das marcas</h2><p class="note">O endereço do site de cada marca. Aparece como botão “Abrir site” na Visão geral e na página da marca.</p>
+<div class="mgrid">${MK.map(k=>`<div><label for="st_${k}">${esc(M[k].n)}</label><input id="st_${k}" type="url" inputmode="url" placeholder="https://…" value="${esc(siteDoc(k)?.url||'')}"></div>`).join('')}</div>
+<div class="tools"><span class="sp"></span><button class="btn pri" data-sites="1">Salvar sites</button></div>`}
+async function salvarSites(){const vals={};MK.forEach(k=>vals[k]=$('st_'+k).value.trim());try{for(const k of MK){const v=vals[k];const u=v?webURL(v):'';if(v&&!u){toast('O link de '+M[k].n+' precisa começar com https://');return}const a=siteDoc(k);if(!a&&!u)continue;const d={...(a||{}),tipo:'site',marca:k,url:u,atualizado:today()};delete d.id;await put('ajustes',a?a.id:null,d)}toast('Sites salvos')}catch{toast('Não deu para salvar os sites.')}}
+
 /* Taxas por marca (coleção ajustes) */
 const ajusteDe=k=>D.ajustes.find(x=>x.marca===k&&x.tipo==='taxas');
 const taxaDe=(k,pag)=>{const a=ajusteDe(k);const v=a&&a.taxas?a.taxas[pag]:null;return v===''||v==null?0:+v};
 function taxasHTML(){return`<h2 style="margin-top:28px">Taxas e margem mínima</h2><p class="note">Quanto a maquininha ou o banco descontam de cada venda, em %. Entra no cálculo do lucro. Cada pedido guarda a taxa do dia em que foi salvo.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Forma</th>${MK.map(k=>`<th class="num">${esc(M[k].n)}</th>`).join('')}</tr></thead><tbody><tr><td><b>Margem mínima recomendada</b><br><span class="note">usada no desconto máximo (padrão ${MARGEM_PADRAO}%)</span></td>${MK.map(k=>{const a=ajusteDe(k);const v=a&&a.margemMin!=null?a.margemMin:'';return`<td class="num"><input class="mg" data-k="${k}" type="number" step="1" min="0" max="90" inputmode="decimal" value="${esc(v)}" placeholder="${MARGEM_PADRAO}" aria-label="Margem mínima ${esc(M[k].n)}" style="width:80px"> %</td>`}).join('')}</tr>${PAG.map(p=>`<tr><td>${esc(p)}</td>${MK.map(k=>{const a=ajusteDe(k);const v=a&&a.taxas&&a.taxas[p]!=null?a.taxas[p]:'';return`<td class="num"><input class="tx" data-k="${k}" data-p="${esc(p)}" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(v)}" aria-label="Taxa ${esc(p)} ${esc(M[k].n)}" style="width:80px"> %</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="tools"><span class="sp"></span><button class="btn pri" data-taxas="1">Salvar taxas</button></div>`}
-async function salvarTaxas(){try{for(const k of MK){const t={};document.querySelectorAll(`.tx[data-k="${k}"]`).forEach(i=>{if(i.value!=='')t[i.dataset.p]=+i.value});const a=ajusteDe(k);const mi=document.querySelector(`.mg[data-k="${k}"]`);const d={...(a||{}),tipo:'taxas',marca:k,taxas:t,atualizado:today()};if(mi)d.margemMin=mi.value===''?'':+mi.value;delete d.id;await put('ajustes',a?a.id:null,d)}toast('Taxas e margem salvas')}catch{toast('Não deu para salvar as taxas.')}}
+async function salvarTaxas(){const TX={},MG={};MK.forEach(k=>{const t={};document.querySelectorAll(`.tx[data-k="${k}"]`).forEach(i=>{if(i.value!=='')t[i.dataset.p]=+i.value});TX[k]=t;const mi=document.querySelector(`.mg[data-k="${k}"]`);MG[k]=mi?mi.value:null});try{for(const k of MK){const t=TX[k];const a=ajusteDe(k);const d={...(a||{}),tipo:'taxas',marca:k,taxas:t,atualizado:today()};if(MG[k]!=null)d.margemMin=MG[k]===''?'':+MG[k];delete d.id;await put('ajustes',a?a.id:null,d)}toast('Taxas e margem salvas')}catch{toast('Não deu para salvar as taxas.')}}
 
 /* Desconto máximo: preço mínimo que cobre custo + taxa (sem prejuízo) e que ainda deixa a margem mínima (recomendado) */
 const MARGEM_PADRAO=30;
@@ -782,7 +792,7 @@ function vAjustes(){
  $('app').innerHTML=`<h2>Cópia de segurança</h2>
 <div class="info"><div><span>Registros no app</span><b>${N(tot)}</b></div><div><span>Última cópia neste aparelho</span><b class="${!ult||ult<daysAgo(7)?'warn':''}">${ult?dBR(ult):'Nunca'}</b></div></div>
 <div class="tools" style="margin-top:12px"><button class="btn pri" data-bk="json">Baixar cópia de segurança</button><button class="btn" data-bk="xlsx">Baixar em Excel</button><button class="btn" data-bk="mail">Enviar por e-mail</button><label class="btn" for="restf">Restaurar uma cópia</label><input id="restf" type="file" accept="application/json,.json,text/plain,.txt" hidden></div>
-<p class="note">A cópia de segurança (arquivo .json) serve para trazer tudo de volta se algo for apagado sem querer. Guarde no Google Drive ou no e-mail. O Excel é para abrir e consultar: uma aba para cada parte do app. “Enviar por e-mail” abre o compartilhamento do celular: escolha o Gmail e mande para você mesmo. Vão as planilhas em .csv (abrem no Excel) e a cópia para restaurar em .txt. Uma vez por semana é um bom ritmo.</p>`+(typeof taxasHTML==='function'?taxasHTML():'');
+<p class="note">A cópia de segurança (arquivo .json) serve para trazer tudo de volta se algo for apagado sem querer. Guarde no Google Drive ou no e-mail. O Excel é para abrir e consultar: uma aba para cada parte do app. “Enviar por e-mail” abre o compartilhamento do celular: escolha o Gmail e mande para você mesmo. Vão as planilhas em .csv (abrem no Excel) e a cópia para restaurar em .txt. Uma vez por semana é um bom ritmo.</p>`+(typeof taxasHTML==='function'?taxasHTML():'')+sitesHTML();
 }
 function vLinks(){
  band('Links de cadastro',mode==='sb'?'Mande o link da marca. Quando o cliente envia, ele cai direto em Clientes.':'Mande o link da marca. O cliente preenche e envia pelo WhatsApp.','#16141b','');
@@ -906,6 +916,7 @@ document.addEventListener('click',e=>{
  if(ds.iadd){document.querySelector('#itens tbody').insertAdjacentHTML('beforeend',itemRow({qtd:1},$('f_marca').value));return}
  if(ds.irm){t.closest('tr').remove();calc();return}
  if(ds.taxas){salvarTaxas();return}
+ if(ds.sites){salvarSites();return}
  if(ds.pagar){pagarConta(ds.pagar);return}
  if(ds.despagar){despagar(ds.despagar);return}
  if(ds.pgm!==undefined){pgM=ds.pgm;render(true);return}
