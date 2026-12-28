@@ -183,7 +183,7 @@ const isVenda=x=>!['Cotação','Recusada'].includes(etapa(x));
 const MET=['Correios PAC','Correios SEDEX','Correios Mini Envios','Uber Moto / Flash','99 Entrega','Lalamove','Loggi','Jadlog','Motoboy próprio','Retirada','Outro'];
 const ST_E=['Preparando','Postado','Em trânsito','Saiu para entrega','Entregue','Problema'];
 const ST_EC={'Preparando':'#6b6873','Postado':'#3b62d8','Em trânsito':'#3b62d8','Saiu para entrega':'#c97a00','Entregue':'#1f8a4c','Problema':'#c81414'};
-const COLS=['tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','contas','ajustes','financeiro','metricas','decisoes','clientes'];
+const COLS=['tarefas','projetos','vendas','envios','produtos','fornecedores','perdas','cupons','contas','ajustes','financeiro','metricas','decisoes','clientes','caixa'];
 const D={};COLS.forEach(c=>D[c]=[]);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -212,6 +212,7 @@ const I={
  agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
  pagar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
  lucro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+caixa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 15h2"/></svg>',
 vendasmes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  links:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
  moto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h6l3-6h-4l-2-4H8M14 7h3"/></svg>',
@@ -322,11 +323,11 @@ function waMsg(e){const c=cli(e.cliente)||cli(venda(e.venda)?.cliente)||{};const
 
 /* Navegação */
 let route='geral',sec={},cliM='',q='',wk=0,semM='',envM='',envF='ativos';
-const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['agenda','Agenda de produção'],['receber','A receber'],['pagar','Contas a pagar'],['lucro','Lucro'],['vendasmes','Vendas do mês'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro'],['ajustes','Ajustes e cópia']];
+const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['agenda','Agenda de produção'],['receber','A receber'],['pagar','Contas a pagar'],['caixa','Caixa e bancos'],['lucro','Lucro'],['vendasmes','Vendas do mês'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro'],['ajustes','Ajustes e cópia']];
 function nav(){
  const act=D.envios.filter(x=>x.status==='Problema').length;
- const item=([k,n])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${M[k]?`<span class="sq" style="background:${M[k].c}">${M[k].l}</span>`:I[k]}<span class="lbl">${esc(n)}</span>${k==='envios'&&act?`<span class="n">${act}</span>`:''}${k==='receber'&&cobrarN()?`<span class="n">${cobrarN()}</span>`:''}${k==='pagar'&&pagarN()?`<span class="n">${pagarN()}</span>`:''}${k==='agenda'&&agAtras().length?`<span class="n">${agAtras().length}</span>`:''}</a>`;
- $('nav').innerHTML=VIEWS.slice(0,10).map(item).join('')+'<div class="navsec">Marcas</div>'+VIEWS.slice(10,13).map(item).join('')+'<div class="navsec">Clientes</div>'+VIEWS.slice(13).map(item).join('');
+ const item=([k,n])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${M[k]?`<span class="sq" style="background:${M[k].c}">${M[k].l}</span>`:I[k]}<span class="lbl">${esc(n)}</span>${k==='envios'&&act?`<span class="n">${act}</span>`:''}${k==='receber'&&cobrarN()?`<span class="n">${cobrarN()}</span>`:''}${k==='caixa'&&cxPendentes().length?`<span class="n">${cxPendentes().length}</span>`:''}${k==='pagar'&&pagarN()?`<span class="n">${pagarN()}</span>`:''}${k==='agenda'&&agAtras().length?`<span class="n">${agAtras().length}</span>`:''}</a>`;
+ $('nav').innerHTML=VIEWS.slice(0,11).map(item).join('')+'<div class="navsec">Marcas</div>'+VIEWS.slice(11,14).map(item).join('')+'<div class="navsec">Clientes</div>'+VIEWS.slice(14).map(item).join('');
 }
 function go(){const h=location.hash.slice(1);route=VIEWS.some(v=>v[0]===h)?h:'geral';render(true);scrollTo(0,0)}
 addEventListener('hashchange',go);
@@ -339,7 +340,7 @@ function render(force){
  pending=false;
  if(!ready)return;
  nav();
- ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,agenda:vAgenda,pagar:vPagar,lucro:vLucro,vendasmes:vVendasMes,ajustes:vAjustes,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
+ ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,agenda:vAgenda,pagar:vPagar,lucro:vLucro,caixa:vCaixa,vendasmes:vVendasMes,ajustes:vAjustes,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>pending&&render(),0));
 function band(title,sub,color,letter,extra){$('band').innerHTML=`<section class="hero" style="--b:${color};background:${color}">${letter?`<div class="big" aria-hidden="true">${esc(letter)}</div>`:''}<h1>${title}</h1><p>${sub}</p>${extra||''}</section>`}
@@ -505,7 +506,7 @@ function quitMsg(v){const c=cli(v.cliente)||{};const first=String(c.nome||'').sp
 const waTo=(v,msg)=>{const n=phone(cli(v.cliente)?.tel);return(n?'https://wa.me/'+n:'https://api.whatsapp.com/send')+'?text='+encodeURIComponent(msg)};
 function quitOffer(v){openOv(`<h3>Pedido quitado 🎉</h3><p>Todas as parcelas do pedido ${esc(v.numero||'')} de ${esc(cliName(v.cliente)||'cliente avulso')} estão pagas.</p><p class="note" style="white-space:pre-line">${esc(quitMsg(v))}</p><div class="foot"><span class="sp"></span><button class="btn" data-act="cancel">Agora não</button><a class="btn pri" href="${esc(waTo(v,quitMsg(v)))}" target="_blank" rel="noopener" data-act="cancel">Mandar agradecimento no WhatsApp</a></div>`,M[v.marca]?.c)}
 async function pagarParc(id,i){const x=venda(id);if(!x||!x.parcelas?.[i])return;const d={...x};delete d.id;d.parcelas=x.parcelas.map((p,j)=>j===+i?{...p,pago:true,pagoEm:today()}:p);d.atualizado=today();
- try{await put('vendas',id,d);toast('Parcela marcada como paga');if(d.parcelas.every(p=>p.pago))quitOffer({...d,id})}catch{toast('Não deu para salvar.')}}
+ try{await put('vendas',id,d);const cn=await cxAuto({origem:'parc:'+id+':'+i,tipo:'Entrada',valor:+x.parcelas[i].valor||0,forma:x.pagamento,data:today(),mk:x.marca,descricao:`Parcela ${x.parcelas[i].rot||(+i+1)} · ${cliName(x.cliente)||'Cliente avulso'} · ${x.numero||''}`});toast('Parcela marcada como paga'+(cn?' · entrou em '+cn:''));if(d.parcelas.every(p=>p.pago))quitOffer({...d,id})}catch{toast('Não deu para salvar.')}}
 let rcM='';
 function parcLine(p,late){const v=p.v,n=(v.parcelas||[]).length;const at=atraso(p);return`<article class="rc ${late?'late':''}" style="--b:${M[v.marca]?.c||'#888'}"><div><b>${esc(cliName(v.cliente)||'Cliente avulso')}</b> ${tag(v.marca)}<p class="note">${esc(v.numero||'')} · ${p.rot==='Entrada'?'Entrada':'Parcela '+esc(p.rot||(p.i+1)+'/'+n)} · ${p.venc===today()?'vence hoje':at?`venceu ${dDM(p.venc)} (${at} dia${at>1?'s':''} de atraso)`:'vence '+dDM(p.venc)}</p></div><strong>${R(p.valor)}</strong><div class="acts"><a class="btn sm ${late?'pri':''}" href="${esc(waTo(v,cobrMsg(p)))}" target="_blank" rel="noopener">Cobrar no WhatsApp</a><button class="btn sm" data-pago="${esc(v.id)}" data-i="${p.i}">Marcar paga</button><button class="btn sm" data-ped="${esc(v.id)}">Abrir</button></div></article>`}
 /* Aviso diário no celular (web push). Só aparece com CONFIG.vapid preenchido. */
@@ -575,6 +576,78 @@ function vendasMes(mes,ks){const vs=D.vendas.filter(x=>isVenda(x)&&ks.includes(x
  const ps=Object.values(P).sort((a,b)=>b.qtd-a.qtd||b.val-a.val),cs=Object.values(C).sort((a,b)=>b.val-a.val||b.ped-a.ped);return{vs,ps,cs}}
 function pecasAviso(){const {vs,ps}=vendasMes(curM(),MK);if(!ps.length)return'';const tq=ps.reduce((a,p)=>a+p.qtd,0);
  return`<a class="aviso" href="#vendasmes" style="background:#2b5fd9"><b>${N(tq)} ${tq===1?'peça vendida':'peças vendidas'} este mês · ${vs.length} ${vs.length===1?'pedido':'pedidos'}</b><span>${ps.slice(0,6).map(p=>`${esc(p.nome)}${ps.filter(q=>q.nome===p.nome).length>1?' ('+esc(M[p.marca]?.n||'')+')':''}: <b>${N(p.qtd)}</b>`).join('<br>')}${ps.length>6?`<br>e mais ${ps.length-6}`:''}</span><em>Ver Vendas do mês ›</em></a>`}
+/* Caixa e bancos: contas em ajustes {tipo:'caixa'}, lançamentos na coleção caixa */
+const CX=()=>D.ajustes.filter(x=>x.tipo==='caixa'&&!x.arquivada).sort((a,b)=>String(a.criado||'').localeCompare(String(b.criado||''))||String(a.nome).localeCompare(String(b.nome)));
+const cxNome=id=>D.ajustes.find(x=>x.id===id)?.nome||'Conta apagada';
+const cxDaForma=f=>f?CX().find(c=>(c.formas||[]).includes(f)):null;
+const cxDesde=()=>CX().map(c=>c.desde||'').filter(Boolean).sort()[0]||'';
+function cxSaldo(c,ate){let s=+c.inicial||0;D.caixa.forEach(m=>{if(m.tipo==='Ignorado')return;if(c.desde&&m.data&&m.data<c.desde)return;if(ate&&m.data>ate)return;const v=+m.valor||0;
+ if(m.tipo==='Entrada'&&m.conta===c.id)s+=v;else if(m.tipo==='Saída'&&m.conta===c.id)s-=v;else if(m.tipo==='Transferência'){if(m.conta===c.id)s-=v;if(m.para===c.id)s+=v}});return Math.round(s*100)/100}
+function cxPendentes(){const cs=CX();if(!cs.length)return[];const desde=cxDesde();const tem=new Set(D.caixa.map(m=>m.origem).filter(Boolean));const out=[];
+ D.vendas.forEach(v=>{if(!isVenda(v))return;const cl=cliName(v.cliente)||'Cliente avulso';
+  if(v.parcelas&&v.parcelas.length){v.parcelas.forEach((p,i)=>{const o='parc:'+v.id+':'+i;if(p.pago&&(p.pagoEm||'')>=desde&&!tem.has(o))out.push({origem:o,tipo:'Entrada',valor:+p.valor||0,forma:v.pagamento,data:p.pagoEm||today(),mk:v.marca,descricao:`Parcela ${p.rot||i+1} · ${cl} · ${v.numero||''}`})})}
+  else{const dt=String(v.data||v.criado||'').slice(0,10);if(!dt||dt<desde)return;const pgs=v.pagamentos&&v.pagamentos.length>1?v.pagamentos:[{forma:v.pagamento,valor:v.valor}];
+   pgs.forEach((p,i)=>{const o='ped:'+v.id+':'+i;if(!tem.has(o)&&+p.valor)out.push({origem:o,tipo:'Entrada',valor:+p.valor,forma:p.forma,data:dt,mk:v.marca,descricao:`Pedido ${v.numero||''} · ${cl}${pgs.length>1?' · '+(p.forma||''):''}`})})}});
+ D.contas.forEach(c=>{const o='conta:'+c.id;if(c.pagoEm&&c.pagoEm>=desde&&!tem.has(o))out.push({origem:o,tipo:'Saída',valor:+c.valor||0,forma:c.forma,data:c.pagoEm,mk:c.marca,descricao:c.descricao||'Conta paga'})});
+ return out.sort((a,b)=>String(b.data).localeCompare(String(a.data)))}
+function cxOrfaos(){return D.caixa.filter(m=>{const o=String(m.origem||'');if(!o||m.tipo==='Ignorado')return false;const [t,id,i]=o.split(':');
+ if(t==='parc'){const v=venda(id);return!v||!v.parcelas?.[i]?.pago}if(t==='ped'){const v=venda(id);return!v||!isVenda(v)||(v.parcelas&&v.parcelas.length)}if(t==='conta'){const c=D.contas.find(z=>z.id===id);return!c||!c.pagoEm}return false})}
+async function cxAuto(p){const c=cxDaForma(p.forma);if(!c||D.caixa.some(m=>m.origem===p.origem))return'';await put('caixa',null,{...p,conta:c.id,marca:'merakis',criado:today()});return c.nome}
+async function cxDesfaz(o){for(const m of D.caixa.filter(m=>m.origem===o))await rm('caixa',m.id)}
+let cxMes='',cxC='',cxP=[];
+const cxSel=(cls,v,extra='')=>`<select class="${cls}" ${extra}>${CX().map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>`;
+function cxContaForm(c){c=c||{};openOv(`<h3>${c.id?'Editar conta':'Nova conta'}</h3><div class="grid">
+<div style="grid-column:1/-1"><label for="cx_nome">Nome (ex.: Banco, Infinity, Dinheiro)</label><input id="cx_nome" value="${esc(c.nome||'')}"></div>
+<div><label for="cx_ini">Saldo no dia de início (R$)</label><input id="cx_ini" type="number" step="0.01" inputmode="decimal" value="${esc(c.inicial??'')}"></div>
+<div><label for="cx_desde">Dia de início</label><input id="cx_desde" type="date" value="${esc(c.desde||today())}"></div>
+<div style="grid-column:1/-1"><span class="lab">Formas de pagamento que caem nesta conta</span><div class="chips" id="cx_formas">${PAG.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p)}" ${(c.formas||[]).includes(p)?'checked':''}> ${esc(p)}</label>`).join('')}</div><p class="note">Assim, quando você marcar uma parcela ou conta como paga, o app já lança nesta conta.</p></div></div>
+<div class="foot">${c.id?`<button class="btn" data-cxarq="${esc(c.id)}">Apagar conta</button>`:''}<span class="sp"></span><button class="btn" data-act="cancel">Cancelar</button><button class="btn pri" data-cxsave="${esc(c.id||'')}">Salvar</button></div>`)}
+async function cxContaSalvar(id){const nome=$('cx_nome').value.trim();if(!nome){toast('Dê um nome para a conta.');return}
+ const formas=[...document.querySelectorAll('#cx_formas input:checked')].map(i=>i.value);const old=id?D.ajustes.find(x=>x.id===id):null;
+ const d={...(old||{}),tipo:'caixa',marca:'merakis',nome,inicial:+$('cx_ini').value||0,desde:$('cx_desde').value||today(),formas,atualizado:today()};if(!old)d.criado=new Date().toISOString();delete d.id;
+ const outras=CX().filter(c=>c.id!==id&&(c.formas||[]).some(f=>formas.includes(f)));
+ closeOv();try{for(const o of outras){const od={...o,formas:o.formas.filter(f=>!formas.includes(f))};delete od.id;await put('ajustes',o.id,od)}await put('ajustes',id||null,d);toast('Conta salva')}catch{toast('Não deu para salvar.')}}
+function cxMovForm(m){m=m||{};const cs=CX();if(!cs.length){toast('Cadastre uma conta primeiro.');return}const tp=m.tipo||'Entrada';
+ openOv(`<h3>${m.id?'Editar lançamento':'Novo lançamento'}</h3><div class="grid">
+<div style="grid-column:1/-1"><span class="lab">Tipo</span><div class="chips" id="cm_tipo">${['Entrada','Saída','Transferência'].map(t=>`<label class="chk"><input type="radio" name="cmt" value="${t}" ${t===tp?'checked':''}> ${t}</label>`).join('')}</div></div>
+<div><label for="cm_valor">Valor (R$)</label><input id="cm_valor" type="number" step="0.01" inputmode="decimal" value="${esc(m.valor??'')}"></div>
+<div><label for="cm_data">Data</label><input id="cm_data" type="date" value="${esc(m.data||today())}"></div>
+<div><label id="cm_cl">${tp==='Transferência'?'Saiu de':tp==='Saída'?'Saiu de':'Entrou em'}</label>${cxSel('cm_conta',m.conta||cxC||cs[0].id,'id="cm_conta" aria-labelledby="cm_cl"')}</div>
+<div id="cm_parab" style="${tp==='Transferência'?'':'display:none'}"><label for="cm_para">Foi para</label>${cxSel('cm_para',m.para||(cs[1]||cs[0]).id,'id="cm_para"')}</div>
+<div style="grid-column:1/-1"><label for="cm_desc">Descrição</label><input id="cm_desc" value="${esc(m.descricao||'')}" placeholder="ex.: compra de caixas, depósito, retirada"></div>
+<div><label for="cm_mk">Marca (opcional)</label><select id="cm_mk"><option value="">Empresa toda</option>${MK.map(k=>`<option value="${k}" ${m.mk===k?'selected':''}>${esc(M[k].n)}</option>`).join('')}</select></div></div>
+<p class="note">Transferência é dinheiro passando de uma conta para outra (ex.: depositar o dinheiro no banco). Não conta como entrada nem como gasto.</p>
+<div class="foot">${m.id?`<button class="btn" data-cxdel="${esc(m.id)}">Apagar</button>`:''}<span class="sp"></span><button class="btn" data-act="cancel">Cancelar</button><button class="btn pri" data-cmsave="${esc(m.id||'')}">Salvar</button></div>`);
+ $('modal').onchange=e=>{if(e.target.name==='cmt'){const t=e.target.value;$('cm_parab').style.display=t==='Transferência'?'':'none';$('cm_cl').textContent=t==='Entrada'?'Entrou em':'Saiu de'}}}
+async function cxMovSalvar(id){const tipo=(document.querySelector('#cm_tipo input:checked')||{}).value||'Entrada';const valor=Math.round((+$('cm_valor').value||0)*100)/100;
+ if(!(valor>0)){toast('Digite o valor.');return}const conta=$('cm_conta').value,para=$('cm_para').value;if(tipo==='Transferência'&&conta===para){toast('Escolha contas diferentes na transferência.');return}
+ const old=id?D.caixa.find(x=>x.id===id):null;const d={...(old||{}),tipo,valor,data:$('cm_data').value||today(),conta,descricao:$('cm_desc').value.trim(),mk:$('cm_mk').value,marca:'merakis',atualizado:today()};
+ if(tipo==='Transferência')d.para=para;else delete d.para;if(!old)d.criado=today();delete d.id;closeOv();try{await put('caixa',id||null,d);toast('Lançamento salvo')}catch{toast('Não deu para salvar.')}}
+async function cxLancar(idx,todos){const rs=todos?cxP.map((p,i)=>i):[+idx];let n=0;
+ const job=rs.map(i=>{const p=cxP[i];if(!p)return null;const sel=document.querySelector(`.cxp[data-i="${i}"]`);return{...p,conta:sel?sel.value:(cxDaForma(p.forma)||CX()[0]).id}}).filter(Boolean);
+ try{for(const p of job){if(D.caixa.some(m=>m.origem===p.origem))continue;
+  await put('caixa',null,{...p,marca:'merakis',criado:today()});n++}toast(n===1?'Lançado no caixa':n+' lançamentos feitos')}catch{toast('Não deu para salvar.')}}
+async function cxIgnorar(i){const p=cxP[+i];if(!p)return;try{await put('caixa',null,{origem:p.origem,tipo:'Ignorado',valor:0,data:p.data,descricao:p.descricao,marca:'merakis',criado:today()});toast('Não vai entrar no caixa')}catch{toast('Não deu para salvar.')}}
+async function cxConferir(id){const c=D.ajustes.find(x=>x.id===id);const el=document.querySelector(`.cxreal[data-c="${id}"]`);if(!c||!el)return;if(el.value===''){toast('Digite quanto tem na conta agora.');return}
+ const d={...c,real:Math.round((+el.value||0)*100)/100,realEm:today()};delete d.id;try{await put('ajustes',id,d);toast('Conferência guardada')}catch{toast('Não deu para salvar.')}}
+function vCaixa(){const cs=CX();const mes=cxMes||curM();
+ const mv=n=>{const [y,m]=mes.split('-').map(Number);return new Date(y,m-1+n,1).toLocaleDateString('sv').slice(0,7)};
+ const tot=cs.reduce((a,c)=>a+cxSaldo(c),0);const pend=cxP=cxPendentes();const orf=cxOrfaos();
+ const ms=D.caixa.filter(m=>m.tipo!=='Ignorado'&&(m.data||'').startsWith(mes)&&(!cxC||m.conta===cxC||m.para===cxC)).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.criado||'').localeCompare(String(a.criado||'')));
+ const ent=sum(ms.filter(m=>m.tipo==='Entrada'||(cxC&&m.tipo==='Transferência'&&m.para===cxC))),sai=sum(ms.filter(m=>m.tipo==='Saída'||(cxC&&m.tipo==='Transferência'&&m.conta===cxC)));
+ band('Caixa e bancos','Quanto tem em cada conta e tudo que entra e sai','#16141b','',cs.length?`<div class="kpis"><div class="kpi"><span>Total nas contas</span><strong>${R(tot)}</strong><em>${cs.length} conta${cs.length===1?'':'s'}</em></div><div class="kpi"><span>Entrou no mês</span><strong>${R(ent)}</strong></div><div class="kpi"><span>Saiu no mês</span><strong>${R(sai)}</strong></div></div>`:'');
+ if(!cs.length){$('app').innerHTML=`<div class="empty"><p>Comece cadastrando onde o dinheiro fica: o banco, a Infinity, o dinheiro em espécie. Para cada uma, coloque quanto tem hoje.</p><button class="btn pri" data-cxnova="1">+ Cadastrar conta</button></div>`;return}
+ const cards=cs.map(c=>{const sl=cxSaldo(c);const df=c.real!=null&&c.realEm?Math.round((c.real-cxSaldo(c,c.realEm))*100)/100:null;
+  const conf=df==null?'':Math.abs(df)<0.01?`<p class="note" style="color:#1f8a4c"><b>Bate com o banco ✓</b> (conferido em ${dBR(c.realEm)})</p>`:`<p class="note warn"><b>${df<0?'Faltam '+R(-df)+' na conta':'Sobram '+R(df)+' na conta'}</b> em ${dBR(c.realEm)}: a conta tinha ${R(c.real)} e o app dizia ${R(cxSaldo(c,c.realEm))}. ${df<0?'Algum gasto não foi lançado.':'Alguma entrada não foi lançada.'}</p>`;
+  return`<article class="rc"><div><b>${esc(c.nome)}</b><p class="note">${(c.formas||[]).length?'Recebe: '+esc(c.formas.join(', ')):'Nenhuma forma de pagamento ligada'} · desde ${dBR(c.desde)}</p>${conf}<div class="pgr" style="margin-top:6px"><input class="cxreal" data-c="${esc(c.id)}" type="number" step="0.01" inputmode="decimal" placeholder="Quanto tem na conta agora?" aria-label="Saldo real de ${esc(c.nome)}"><button class="btn sm" data-cxconf="${esc(c.id)}">Conferir</button></div></div><strong>${R(sl)}</strong><div class="acts"><button class="btn sm" data-cxed="${esc(c.id)}">Editar</button></div></article>`}).join('');
+ $('app').innerHTML=`<div class="tools"><button class="btn pri" data-cxmov="1">+ Lançar entrada ou saída</button><button class="btn" data-cxnova="1">+ Conta</button></div>
+<div class="rcl">${cards}</div>
+${pend.length?`<h2>Para lançar no caixa (${pend.length})</h2><p class="note">Recebimentos e contas pagas que ainda não estão em nenhuma conta. Confira a conta e toque em Lançar. Se não passou pelo caixa, toque em “Não lançar”.</p><div class="tools"><button class="btn sm pri" data-cxall="1">Lançar todos</button></div><div class="rcl">${pend.slice(0,80).map((p,i)=>`<article class="rc" style="--b:${M[p.mk]?.c||'#888'}"><div><b>${p.tipo==='Entrada'?'+ ':'− '}${R(p.valor)}</b> ${tag(p.mk)}<p class="note">${esc(p.descricao)} · ${dBR(p.data)}${p.forma?' · '+esc(p.forma):''}</p></div><div class="acts">${cxSel('cxp',(cxDaForma(p.forma)||cs[0]).id,`data-i="${i}" aria-label="Conta"`)}<button class="btn sm pri" data-cxl="${i}">Lançar</button><button class="btn sm" data-cxign="${i}">Não lançar</button></div></article>`).join('')}</div>`:''}
+${orf.length?`<h2>Revisar</h2><p class="note warn">Estes lançamentos vieram de parcelas, pedidos ou contas que mudaram (voltaram a ficar em aberto ou foram apagados).</p><div class="rcl">${orf.map(m=>`<article class="rc"><div><b>${R(m.valor)}</b><p class="note">${esc(m.descricao||'')} · ${esc(cxNome(m.conta))} · ${dBR(m.data)}</p></div><div class="acts"><button class="btn sm" data-cxdel="${esc(m.id)}">Apagar</button></div></article>`).join('')}</div>`:''}
+<h2>Lançamentos</h2><div class="tools"><button class="btn" data-cxmes="${mv(-1)}" aria-label="Mês anterior">‹</button><button class="btn on">${esc(new Date(mes+'-15').toLocaleDateString('pt-BR',{month:'short',year:'numeric'}))}</button><button class="btn" data-cxmes="${mv(1)}" aria-label="Próximo mês">›</button><div class="chips"><button class="btn ${!cxC?'on':''}" data-cxc="">Todas</button>${cs.map(c=>`<button class="btn ${cxC===c.id?'on':''}" data-cxc="${esc(c.id)}">${esc(c.nome)}</button>`).join('')}</div></div>
+${ms.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Descrição</th><th>Conta</th><th class="num">Valor</th><th></th></tr></thead><tbody>${ms.map(m=>{const tr=m.tipo==='Transferência';const neg=m.tipo==='Saída'||(tr&&cxC===m.conta);
+ return`<tr><td data-l="Data">${dBR(m.data)}</td><td data-l="Descrição">${esc(m.descricao||m.tipo)}${m.mk?' '+tag(m.mk):''}${m.origem?' <small class="note">(automático)</small>':''}</td><td data-l="Conta">${tr?esc(cxNome(m.conta))+' → '+esc(cxNome(m.para)):esc(cxNome(m.conta))}</td><td data-l="Valor" class="num" style="color:${tr&&!cxC?'inherit':neg?'#c81414':'#1f8a4c'}"><b>${tr&&!cxC?'⇄ ':neg?'− ':'+ '}${R(m.valor)}</b></td><td><button class="btn sm" data-cxmed="${esc(m.id)}">Editar</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nenhum lançamento neste mês.</div>'}
+<p class="note">Parcelas recebidas e contas pagas entram aqui uma vez só: sozinhas, quando a forma de pagamento está ligada a uma conta, ou pela lista “Para lançar”. O Financeiro antigo não entra no caixa.</p>`}
 function vVendasMes(){
  const mes=lcMes||curM();const mk=lcM;const ks=mk?[mk]:MK;const {vs,ps,cs}=vendasMes(mes,ks);
  const tq=ps.reduce((a,p)=>a+p.qtd,0);const nm=new Date(mes+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
@@ -607,10 +680,10 @@ let pgM='';
 const contAbertas=k=>D.contas.filter(x=>!x.pagoEm&&(!k||x.marca===k));
 const pagarN=()=>contAbertas().filter(x=>x.venc&&x.venc<=today()).length;
 async function pagarConta(id){const x=D.contas.find(z=>z.id===id);if(!x)return;const d={...x};delete d.id;d.pagoEm=today();d.atualizado=today();
- try{await put('contas',id,d);
+ try{await put('contas',id,d);const cn=await cxAuto({origem:'conta:'+id,tipo:'Saída',valor:+x.valor||0,forma:x.forma,data:today(),mk:x.marca,descricao:x.descricao||'Conta paga'});if(cn)setTimeout(()=>toast('Saiu de '+cn),1800);
   if(x.repete==='Todo mês'){const nv=addMonths(x.venc||today(),1);if(!D.contas.some(z=>z.id!==id&&z.marca===x.marca&&z.descricao===x.descricao&&z.venc===nv)){const n={...d};delete n.pagoEm;n.venc=nv;n.criado=today();await put('contas',null,n)}}
   toast(x.repete==='Todo mês'?'Paga. A do próximo mês já foi criada.':'Conta marcada como paga')}catch{toast('Não deu para salvar.')}}
-async function despagar(id){const x=D.contas.find(z=>z.id===id);if(!x)return;const d={...x};delete d.id;delete d.pagoEm;d.atualizado=today();try{await put('contas',id,d);toast('Voltou para em aberto')}catch{toast('Não deu para salvar.')}}
+async function despagar(id){const x=D.contas.find(z=>z.id===id);if(!x)return;const d={...x};delete d.id;delete d.pagoEm;d.atualizado=today();try{await put('contas',id,d);await cxDesfaz('conta:'+id);toast('Voltou para em aberto')}catch{toast('Não deu para salvar.')}}
 function contaLine(x,late){const fo=forn(x.fornecedor);const at=x.venc&&x.venc<today()?Math.round((pd(today())-pd(x.venc))/864e5):0;
  return`<article class="rc ${late?'late':''}" style="--b:${M[x.marca]?.c||'#888'}"><div><b>${esc(x.descricao)}</b> ${tag(x.marca)}<p class="note">${esc([x.categoria,fo?.nome,x.forma].filter(Boolean).join(' · '))} · ${x.pagoEm?'paga em '+dDM(x.pagoEm):x.venc===today()?'vence hoje':at?`venceu ${dDM(x.venc)} (${at} dia${at>1?'s':''})`:'vence '+dDM(x.venc)}${x.repete==='Todo mês'?' · todo mês':''}</p></div><strong>${R(x.valor)}</strong><div class="acts">${x.pagoEm?`<button class="btn sm" data-despagar="${esc(x.id)}">Desfazer pagamento</button>`:`<button class="btn sm ${late?'pri':''}" data-pagar="${esc(x.id)}">Marcar paga</button>`}<button class="btn sm" data-edit="contas" data-id="${esc(x.id)}">Editar</button></div></article>`}
 function vPagar(){
@@ -790,7 +863,7 @@ async function gerarPDF(d){
 }
 
 /* Ajustes e cópia de segurança */
-const NOMES={tarefas:'Tarefas',projetos:'Projetos',vendas:'Pedidos',envios:'Envios',produtos:'Produtos',fornecedores:'Fornecedores',perdas:'Perdas',cupons:'Cupons',contas:'Contas a pagar',ajustes:'Ajustes',financeiro:'Financeiro',metricas:'Métricas',decisoes:'Decisões',clientes:'Clientes'};
+const NOMES={tarefas:'Tarefas',projetos:'Projetos',vendas:'Pedidos',envios:'Envios',produtos:'Produtos',fornecedores:'Fornecedores',perdas:'Perdas',cupons:'Cupons',contas:'Contas a pagar',ajustes:'Ajustes',financeiro:'Financeiro',metricas:'Métricas',decisoes:'Decisões',clientes:'Clientes',caixa:'Caixa'};
 const allItems=()=>COLS.flatMap(c=>D[c].map(x=>{const {id,marca,...dados}=x;return{id,colecao:c,marca,dados}}));
 const stamp=()=>new Date().toLocaleString('sv').replace(/[: ]/g,'-').slice(0,16);
 async function baixar(nome,blob){if(mode==='claude'){const dl=await window.claude?.use?.('downloads');if(!dl){toast('Este navegador não deixa baixar arquivos aqui.');return false}try{await dl.save({filename:nome,data:blob});return true}catch(e){toast(e?.code==='declined'?'Download cancelado.':'Não deu para baixar.');return false}}
@@ -962,6 +1035,20 @@ document.addEventListener('click',e=>{
  if(ds.iadd){document.querySelector('#itens tbody').insertAdjacentHTML('beforeend',itemRow({qtd:1},$('f_marca').value));return}
  if(ds.irm){t.closest('tr').remove();calc();return}
  if(ds.taxas){salvarTaxas();return}
+ if(ds.cxnova){cxContaForm();return}
+ if(ds.cxed){cxContaForm(D.ajustes.find(x=>x.id===ds.cxed));return}
+ if(ds.cxsave!==undefined){cxContaSalvar(ds.cxsave);return}
+ if(ds.cxarq){const c=D.ajustes.find(x=>x.id===ds.cxarq);if(!c)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Toque de novo para apagar';return}const d={...c,arquivada:true};delete d.id;closeOv();put('ajustes',c.id,d).then(()=>toast('Conta apagada'));return}
+ if(ds.cxmov){cxMovForm();return}
+ if(ds.cxmed){cxMovForm(D.caixa.find(x=>x.id===ds.cxmed));return}
+ if(ds.cmsave!==undefined){cxMovSalvar(ds.cmsave);return}
+ if(ds.cxdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Toque de novo';return}if($('ov').classList.contains('on'))closeOv();rm('caixa',ds.cxdel).then(()=>toast('Lançamento apagado'));return}
+ if(ds.cxl!==undefined){cxLancar(ds.cxl);return}
+ if(ds.cxall){cxLancar(0,true);return}
+ if(ds.cxign!==undefined){cxIgnorar(ds.cxign);return}
+ if(ds.cxconf){cxConferir(ds.cxconf);return}
+ if(ds.cxmes){cxMes=ds.cxmes;render(true);return}
+ if(ds.cxc!==undefined){cxC=ds.cxc;render(true);return}
  if(ds.stab){semTab=ds.stab;render(true);return}
  if(ds.concl){concluir(ds.concl,true);return}
  if(ds.reabrir){concluir(ds.reabrir,false);return}
