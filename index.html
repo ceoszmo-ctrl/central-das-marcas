@@ -212,6 +212,7 @@ const I={
  agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
  pagar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
  lucro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+vendasmes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  links:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>',
  moto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h6l3-6h-4l-2-4H8M14 7h3"/></svg>',
  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
@@ -321,11 +322,11 @@ function waMsg(e){const c=cli(e.cliente)||cli(venda(e.venda)?.cliente)||{};const
 
 /* Navegação */
 let route='geral',sec={},cliM='',q='',wk=0,semM='',envM='',envF='ativos';
-const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['agenda','Agenda de produção'],['receber','A receber'],['pagar','Contas a pagar'],['lucro','Lucro'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro'],['ajustes','Ajustes e cópia']];
+const VIEWS=[['geral','Visão geral'],['semana','Pedidos e produção'],['agenda','Agenda de produção'],['receber','A receber'],['pagar','Contas a pagar'],['lucro','Lucro'],['vendasmes','Vendas do mês'],['envios','Envios'],['produtos','Produtos'],['fornecedores','Fornecedores'],...MK.map(k=>[k,M[k].n]),['clientes','Clientes'],['links','Links de cadastro'],['ajustes','Ajustes e cópia']];
 function nav(){
  const act=D.envios.filter(x=>x.status==='Problema').length;
  const item=([k,n])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${M[k]?`<span class="sq" style="background:${M[k].c}">${M[k].l}</span>`:I[k]}<span class="lbl">${esc(n)}</span>${k==='envios'&&act?`<span class="n">${act}</span>`:''}${k==='receber'&&cobrarN()?`<span class="n">${cobrarN()}</span>`:''}${k==='pagar'&&pagarN()?`<span class="n">${pagarN()}</span>`:''}${k==='agenda'&&agAtras().length?`<span class="n">${agAtras().length}</span>`:''}</a>`;
- $('nav').innerHTML=VIEWS.slice(0,9).map(item).join('')+'<div class="navsec">Marcas</div>'+VIEWS.slice(9,12).map(item).join('')+'<div class="navsec">Clientes</div>'+VIEWS.slice(12).map(item).join('');
+ $('nav').innerHTML=VIEWS.slice(0,10).map(item).join('')+'<div class="navsec">Marcas</div>'+VIEWS.slice(10,13).map(item).join('')+'<div class="navsec">Clientes</div>'+VIEWS.slice(13).map(item).join('');
 }
 function go(){const h=location.hash.slice(1);route=VIEWS.some(v=>v[0]===h)?h:'geral';render(true);scrollTo(0,0)}
 addEventListener('hashchange',go);
@@ -338,7 +339,7 @@ function render(force){
  pending=false;
  if(!ready)return;
  nav();
- ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,agenda:vAgenda,pagar:vPagar,lucro:vLucro,ajustes:vAjustes,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
+ ({geral:vGeral,semana:vSemana,envios:vEnvios,produtos:vProdutos,agenda:vAgenda,pagar:vPagar,lucro:vLucro,vendasmes:vVendasMes,ajustes:vAjustes,receber:vReceber,fornecedores:vFornecedores,clientes:vClientes,links:vLinks}[route]||vMarca)();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>pending&&render(),0));
 function band(title,sub,color,letter,extra){$('band').innerHTML=`<section class="hero" style="--b:${color};background:${color}">${letter?`<div class="big" aria-hidden="true">${esc(letter)}</div>`:''}<h1>${title}</h1><p>${sub}</p>${extra||''}</section>`}
@@ -566,6 +567,21 @@ function lucroPed(v){const its=v.itens||[];let custo=0,falta=false;
  const frete=D.envios.filter(e=>e.venda===v.id).reduce((a,e)=>a+(+e.frete||0),0);
  return{custo,taxa,frete,lucro:falta?null:Math.round(((+v.valor||0)-custo-taxa-frete)*100)/100}}
 let lcM='',lcMes='';
+function vVendasMes(){
+ const mes=lcMes||curM();const mk=lcM;const ks=mk?[mk]:MK;
+ const vs=D.vendas.filter(x=>isVenda(x)&&ks.includes(x.marca)&&String(x.data||x.criado||'').startsWith(mes));
+ const P={},C={};
+ vs.forEach(v=>{const ck=v.cliente||'_avulso';const c=C[ck]||(C[ck]={id:v.cliente,ped:0,qtd:0,val:0,mk:new Set()});c.ped++;c.val+=+v.valor||0;c.mk.add(v.marca);
+  (v.itens||[]).forEach(it=>{const pr=it.produto&&D.produtos.find(p=>p.id===it.produto);const nome=(pr&&pr.nome)||it.nome||'Item';const k=it.produto||(v.marca+'|'+nome.trim().toLowerCase());
+   const p=P[k]||(P[k]={nome,marca:v.marca,qtd:0,val:0,peds:new Set()});const q=+it.qtd||0;p.qtd+=q;p.val+=q*(+it.preco||0);p.peds.add(v.id);c.qtd+=q})});
+ const ps=Object.values(P).sort((a,b)=>b.qtd-a.qtd||b.val-a.val),cs=Object.values(C).sort((a,b)=>b.val-a.val||b.ped-a.ped);
+ const tq=ps.reduce((a,p)=>a+p.qtd,0);const nm=new Date(mes+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const mv=n=>{const [y,m]=mes.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.toLocaleDateString('sv').slice(0,7)};
+ band('Vendas do mês',`Quanto foi vendido em ${nm}, por produto e por cliente`,'#16141b','',`<div class="kpis"><div class="kpi"><span>Pedidos</span><strong>${vs.length}</strong><em>${R(sum(vs))}</em></div><div class="kpi"><span>Itens vendidos</span><strong>${N(tq)}</strong><em>${ps.length} produto${ps.length===1?'':'s'} diferente${ps.length===1?'':'s'}</em></div><div class="kpi"><span>Clientes que compraram</span><strong>${cs.length}</strong><em>${cs[0]?'quem mais comprou: '+esc(cs[0].id?cliName(cs[0].id):'avulso'):''}</em></div></div>`);
+ $('app').innerHTML=`<div class="tools"><button class="btn" data-lmes="${mv(-1)}" aria-label="Mês anterior">‹</button><button class="btn on">${esc(new Date(mes+'-15').toLocaleDateString('pt-BR',{month:'short',year:'numeric'}))}</button><button class="btn" data-lmes="${mv(1)}" aria-label="Próximo mês">›</button><div class="chips"><button class="btn ${!mk?'on':''}" data-lm="">Todas</button>${MK.map(k=>`<button class="btn ${mk===k?'on':''}" data-lm="${k}">${esc(M[k].n)}</button>`).join('')}</div></div>
+<h2>Por produto</h2>${ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>Produto</th><th>Marca</th><th class="num">Quantidade</th><th class="num">Pedidos</th><th class="num">Valor</th></tr></thead><tbody>${ps.map(p=>`<tr><td data-l="Produto"><b>${esc(p.nome)}</b></td><td data-l="Marca">${tag(p.marca)}</td><td data-l="Quantidade" class="num"><b>${N(p.qtd)}</b></td><td data-l="Pedidos" class="num">${p.peds.size}</td><td data-l="Valor" class="num">${R(p.val)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nenhuma venda neste mês.</div>'}
+<h2>Por cliente</h2>${cs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Marca</th><th class="num">Pedidos</th><th class="num">Itens</th><th class="num">Valor</th></tr></thead><tbody>${cs.map(c=>`<tr><td data-l="Cliente"><b>${esc(c.id?(cliName(c.id)||'Cliente'):'Cliente avulso')}</b></td><td data-l="Marca">${[...c.mk].map(tag).join(' ')}</td><td data-l="Pedidos" class="num">${c.ped}</td><td data-l="Itens" class="num">${N(c.qtd)}</td><td data-l="Valor" class="num">${R(c.val)}</td></tr>`).join('')}</tbody></table></div>`:''}
+<p class="note">Contam os pedidos aprovados em diante (inclusive os concluídos), pela data do pedido. Cotações e recusados ficam de fora. O valor por produto é antes de cupom e desconto do pedido.</p>`}
 function vLucro(){
  const mes=lcMes||curM();const mk=lcM;const ks=mk?[mk]:MK;
  const vs=D.vendas.filter(x=>isVenda(x)&&ks.includes(x.marca)&&String(x.data||x.criado||'').startsWith(mes));
