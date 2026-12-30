@@ -446,7 +446,7 @@ let todoMk='';
 const todoMarca=x=>x.geral?'':x.marca;
 function todoHTML(){const ab=D.tarefas.filter(x=>x.status!=='Feito').sort((a,b)=>(a.prazo||'9999').localeCompare(b.prazo||'9999')||String(a.criado||'').localeCompare(String(b.criado||'')));
  const fe=D.tarefas.filter(x=>x.status==='Feito'&&(x.feitoEm||'')>=daysAgo(7)).sort((a,b)=>String(b.feitoEm||'').localeCompare(String(a.feitoEm||'')));
- const li=x=>{const mk=todoMarca(x),done=x.status==='Feito',late=!done&&x.prazo&&x.prazo<today();return`<li class="td ${done?'done':''}"><label class="chk"><input type="checkbox" data-tdo="${esc(x.id)}" ${done?'checked':''} aria-label="Marcar como feito"><span>${esc(x.titulo||'')}</span></label>${mk?tag(mk):''}${x.prazo?`<small class="${late?'warn':'note'}">${late?'atrasada · ':''}${dDM(x.prazo)}</small>`:''}<button class="btn sm" data-tdx="${esc(x.id)}" aria-label="Apagar">×</button></li>`};
+ const li=x=>{const mk=todoMarca(x),done=x.status==='Feito',late=!done&&x.prazo&&x.prazo<today();return`<li class="td ${done?'done':''}"><label class="chk"><input type="checkbox" data-tdo="${esc(x.id)}" ${done?'checked':''} aria-label="Marcar como feito"><span>${esc(x.titulo||'')}${x.nota?`<small class="note" style="display:block">${esc(x.nota)}</small>`:''}</span></label>${mk?tag(mk):''}${x.prazo?`<small class="${late?'warn':'note'}">${late?'atrasada · ':''}${dDM(x.prazo)}</small>`:''}<button class="btn sm" data-tde="${esc(x.id)}" aria-label="Editar">Editar</button><button class="btn sm" data-tdx="${esc(x.id)}" aria-label="Apagar">×</button></li>`};
  return`<section class="card todo"><h2 style="margin:0 0 10px">Para fazer${ab.length?` <span class="tag">${ab.length}</span>`:''}</h2>
 <div class="pgr"><input id="td_new" placeholder="Ex.: comprar caixas, ligar para o fornecedor" aria-label="Nova tarefa" maxlength="200"><input id="td_prazo" type="date" aria-label="Prazo (opcional)" style="flex:0 0 auto;min-width:0;width:140px"><select id="td_mk" aria-label="Marca" style="flex:0 0 auto;width:auto"><option value="">Geral</option>${MK.map(k=>`<option value="${k}" ${todoMk===k?'selected':''}>${esc(M[k].n)}</option>`).join('')}</select><button class="btn pri" data-tdadd="1">Adicionar</button></div>
 ${ab.length?`<ul class="tdl">${ab.map(li).join('')}</ul>`:'<p class="note">Nada pendente. Escreva acima o que precisa resolver e vá ticando.</p>'}
@@ -454,6 +454,15 @@ ${fe.length?`<details><summary class="note">Feitas nos últimos 7 dias (${fe.len
 async function todoAdd(){const el=$('td_new');const t=(el?.value||'').trim();if(!t){el?.focus();return}const mk=$('td_mk').value;todoMk=mk;
  const d={titulo:t,status:'A fazer',prazo:$('td_prazo').value||'',criado:new Date().toISOString(),marca:mk||'merakis'};if(!mk)d.geral=true;
  try{await put('tarefas',null,d);render(true);setTimeout(()=>$('td_new')?.focus(),50)}catch{toast('Não deu para salvar.')}}
+function todoEdit(id){const x=D.tarefas.find(z=>z.id===id);if(!x)return;const mk=todoMarca(x);
+ openOv(`<h3>Editar tarefa</h3><div class="grid"><div style="grid-column:1/-1"><label for="te_t">Tarefa</label><input id="te_t" maxlength="200" value="${esc(x.titulo||'')}"></div>
+<div><label for="te_p">Prazo (opcional)</label><input id="te_p" type="date" value="${esc(x.prazo||'')}"></div>
+<div><label for="te_m">Marca</label><select id="te_m"><option value="">Geral</option>${MK.map(k=>`<option value="${k}" ${mk===k?'selected':''}>${esc(M[k].n)}</option>`).join('')}</select></div>
+<div style="grid-column:1/-1"><label for="te_n">Detalhes (opcional)</label><textarea id="te_n" rows="3">${esc(x.nota||'')}</textarea></div></div>
+<div class="foot"><span class="sp"></span><button class="btn" data-act="cancel">Cancelar</button><button class="btn pri" data-tdsave="${esc(id)}">Salvar</button></div>`)}
+async function todoSave(id){const x=D.tarefas.find(z=>z.id===id);if(!x)return;const t=$('te_t').value.trim();if(!t){toast('Escreva a tarefa.');return}const mk=$('te_m').value;
+ const d={...x,titulo:t,prazo:$('te_p').value||'',nota:$('te_n').value.trim(),marca:mk||'merakis',atualizado:today()};delete d.id;if(mk)delete d.geral;else d.geral=true;
+ closeOv();try{await put('tarefas',id,d);render(true);toast('Tarefa salva')}catch{toast('Não deu para salvar.')}}
 async function todoTick(id,on){const x=D.tarefas.find(z=>z.id===id);if(!x)return;const d={...x};delete d.id;if(on){d.status='Feito';d.feitoEm=today()}else{d.status='A fazer';delete d.feitoEm}d.atualizado=today();
  try{await put('tarefas',id,d);render(true)}catch{toast('Não deu para salvar.')}}
 function semTabs(){const n=D.vendas.filter(x=>x.concluido).length;return`<div class="chips"><button class="btn ${semTab==='abertos'?'on':''}" data-stab="abertos">Em andamento</button><button class="btn ${semTab==='concluidos'?'on':''}" data-stab="concluidos">Concluídos${n?' ('+n+')':''}</button></div>`}
@@ -1070,6 +1079,8 @@ document.addEventListener('click',e=>{
  if(ds.cxmes){cxMes=ds.cxmes;render(true);return}
  if(ds.cxc!==undefined){cxC=ds.cxc;render(true);return}
  if(ds.tdadd){todoAdd();return}
+ if(ds.tde){todoEdit(ds.tde);return}
+ if(ds.tdsave){todoSave(ds.tdsave);return}
  if(ds.tdx){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Apagar?';return}rm('tarefas',ds.tdx).then(()=>render(true));return}
  if(ds.stab){semTab=ds.stab;render(true);return}
  if(ds.concl){concluir(ds.concl,true);return}
